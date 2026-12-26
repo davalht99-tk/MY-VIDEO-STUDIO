@@ -19,7 +19,7 @@
     }
     h1 { font-size: 1.2rem; color: #58a6ff; margin-bottom: 10px; }
     label { display: block; font-size: 0.85rem; color: #8b949e; margin: 10px 0 4px; }
-    textarea, input[type="file"] {
+    textarea, select {
       width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d;
       border-radius: 8px; padding: 8px; font-family: inherit; font-size: 0.9rem;
     }
@@ -50,19 +50,23 @@
     <p class="hint">Format: <b>Seconds | 3DScene | Top Badge | Kannada Caption</b><br>
     3DScenes: <code>map</code>, <code>temple</code>, <code>history</code>, <code>food</code></p>
 
-    <label>1. Place Script (Change for any Karnataka District)</label>
-    <textarea id="scriptInput">5 | map | 📍 ಹುಬ್ಬಳ್ಳಿ-ಧಾರವಾಡ | ನಮಸ್ಕಾರ! ಇಂದು ನಾವು ಉತ್ತರ ಕರ್ನಾಟಕದ ಹೆಬ್ಬಾಗಿಲು ಹುಬ್ಬಳ್ಳಿ ಬಗ್ಗೆ ತಿಳಿಯೋಣ!
-7 | history | 📜 ಹೆಸರಿನ ಇತಿಹಾಸ | ಹೂವಿನ ಬಳ್ಳಿಗಳು ಹೆಚ್ಚಾಗಿದ್ದ ಕಾರಣ ಇದಕ್ಕೆ 'ಹೂಬಳ್ಳಿ' ಎಂಬ ಹೆಸರು ಬಂತು.
+    <label>1. Place Script (Reads Automatically in Kannada!)</label>
+    <textarea id="scriptInput">6 | map | 📍 ಹುಬ್ಬಳ್ಳಿ-ಧಾರವಾಡ | ನಮಸ್ಕಾರ! ಇಂದು ನಾವು ಉತ್ತರ ಕರ್ನಾಟಕದ ಹೆಬ್ಬಾಗಿಲು ಹುಬ್ಬಳ್ಳಿ ಬಗ್ಗೆ ತಿಳಿಯೋಣ!
+7 | history | 📜 ಹೆಸರಿನ ಇತಿಹಾಸ | ಹೂವಿನ ಬಳ್ಳಿಗಳು ಹೆಚ್ಚಾಗಿದ್ದ ಕಾರಣ ಇದಕ್ಕೆ ಹೂಬಳ್ಳಿ ಎಂಬ ಹೆಸರು ಬಂತು.
 8 | temple | 🏛️ ಪ್ರಸಿದ್ಧ ಸ್ಥಳಗಳು | ಐತಿಹಾಸಿಕ ಚಂದ್ರಮೌಳೇಶ್ವರ ದೇವಸ್ಥಾನ ಮತ್ತು ಉಣಕಲ್ ಕೆರೆ ಇಲ್ಲಿನ ಪ್ರಮುಖ ಆಕರ್ಷಣೆ.
 7 | food | 🍛 ವಿಶೇಷ ಆಹಾರ | ಬಿಸಿ ಬಿಸಿ ಗಿರ್ಮಿಟ್, ಮೆಣಸಿನಕಾಯಿ ಬಜ್ಜಿ ಮತ್ತು ಧಾರವಾಡ ಪೇಢಾ ಇಲ್ಲಿ ತುಂಬಾ ಫೇಮಸ್!
-5 | map | ⭐ ಮುಂದಿನ ಜಿಲ್ಲೆ ಯಾವುದು? | ನಿಮ್ಮ ಊರಿನ ಹೆಸರನ್ನು ಕಾಮೆಂಟ್ ಮಾಡಿ, ಫಾಲೋ ಮಾಡಲು ಮರೆಯಬೇಡಿ!</textarea>
+6 | map | ⭐ ಮುಂದಿನ ಜಿಲ್ಲೆ ಯಾವುದು? | ನಿಮ್ಮ ಊರಿನ ಹೆಸರನ್ನು ಕಾಮೆಂಟ್ ಮಾಡಿ, ಫಾಲೋ ಮಾಡಲು ಮರೆಯಬೇಡಿ!</textarea>
 
-    <label>2. Voiceover Audio (.mp3 / .wav)</label>
-    <input type="file" id="audioFile" accept="audio/*" />
+    <label>2. Built-in Auto Voiceover</label>
+    <select id="voiceMode">
+      <option value="on">🔊 Auto Kannada Voice ON (No Upload Needed)</option>
+      <option value="off">🔇 Mute Voice (Video Only)</option>
+    </select>
+    <p class="hint">Tip: Open this page in <b>Microsoft Edge</b> on your laptop for the clearest male Kannada voice (Gagan).</p>
 
     <div class="btn-row">
-      <button id="playBtn">▶ Preview Reel</button>
-      <button id="recBtn">⏺ Record & Download</button>
+      <button id="playBtn">▶ Preview with Voice</button>
+      <button id="recBtn">⏺ Record Video</button>
       <button id="stopBtn">⏹ Stop & Save</button>
     </div>
     <p id="status" style="margin-top:10px;">Ready (1080 × 1920 HD)</p>
@@ -164,7 +168,7 @@
     const foodGroup = new THREE.Group();
     const plate = new THREE.Mesh(
       new THREE.CylinderGeometry(1.3, 0.9, 0.25, 32),
-      new THREE.MeshStandardMaterial({ color: 0x40c057 }) // Banana leaf green
+      new THREE.MeshStandardMaterial({ color: 0x40c057 })
     );
     const laddu1 = new THREE.Mesh(
       new THREE.SphereGeometry(0.35, 20, 20),
@@ -209,18 +213,35 @@
 
     const bodyMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(0.45, 0.65, 1.1, 24),
-      new THREE.MeshStandardMaterial({ color: 0xc92a2a }) // Karnataka red
+      new THREE.MeshStandardMaterial({ color: 0xc92a2a })
     );
     bodyMesh.position.y = -0.15;
     avatar.add(bodyMesh);
 
+    // Auto Kannada Speech Engine
+    let lastSpokenIndex = -1;
+    function speakKannada(text) {
+      if (document.getElementById('voiceMode').value !== 'on') return;
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'kn-IN';
+      utter.rate = 1.02;
+      const voices = window.speechSynthesis.getVoices();
+      const knVoice = voices.find(v => v.lang.includes('kn') && v.name.includes('Gagan'))
+                   || voices.find(v => v.lang.includes('kn'));
+      if (knVoice) utter.voice = knVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
     function parseScenes() {
       const lines = document.getElementById('scriptInput').value.trim().split('\n');
       let t = 0;
-      return lines.map(line => {
+      return lines.map((line, idx) => {
         const parts = line.split('|').map(s => s.trim());
-        const dur = parseFloat(parts[0]) || 5;
+        const dur = parseFloat(parts[0]) || 6;
         const item = {
+          index: idx,
           start: t, end: t + dur,
           type: (parts[1] || 'map').toLowerCase(),
           badge: parts[2] || '📍 ಕರ್ನಾಟಕ',
@@ -247,8 +268,8 @@
       lines.forEach((l, idx) => ctx.fillText(l, x, y + idx * lineHeight));
     }
 
-    let isPlaying = false, startTime = 0, scenes = [], totalDuration = 32;
-    let mediaRecorder = null, chunks = [], audioEl = null;
+    let isPlaying = false, startTime = 0, scenes = [], totalDuration = 34;
+    let mediaRecorder = null, chunks = [];
 
     function renderFrame(now) {
       if (!isPlaying) return;
@@ -256,6 +277,11 @@
       if (elapsed >= totalDuration) { stopPlayback(); return; }
 
       const active = scenes.find(s => elapsed >= s.start && elapsed < s.end) || scenes[scenes.length - 1];
+
+      if (active.index !== lastSpokenIndex) {
+        lastSpokenIndex = active.index;
+        speakKannada(active.text);
+      }
 
       mapGroup.visible = (active.type === 'map');
       templeGroup.visible = (active.type === 'temple');
@@ -277,7 +303,7 @@
       ctx.fillStyle = '#ffd43b';
       ctx.fillRect(40, 55, (W - 80) * (elapsed / totalDuration), 12);
 
-      // Top Badge (Karnataka Red & Yellow theme)
+      // Top Badge
       ctx.fillStyle = '#c92a2a';
       ctx.beginPath();
       ctx.roundRect(120, 150, W - 240, 110, 30);
@@ -308,22 +334,12 @@
     function startStudio(record = false) {
       scenes = parseScenes();
       totalDuration = scenes[scenes.length - 1].end;
+      lastSpokenIndex = -1;
       isPlaying = true;
       startTime = performance.now();
 
-      const fileInput = document.getElementById('audioFile');
-      let stream = outCanvas.captureStream(30);
-
-      if (fileInput.files && fileInput.files[0]) {
-        const url = URL.createObjectURL(fileInput.files[0]);
-        audioEl = new Audio(url);
-        audioEl.play();
-        if (record && audioEl.captureStream) {
-          audioEl.captureStream().getAudioTracks().forEach(t => stream.addTrack(t));
-        }
-      }
-
       if (record) {
+        let stream = outCanvas.captureStream(30);
         chunks = [];
         mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
         mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
@@ -336,10 +352,10 @@
           document.getElementById('status').textContent = '✅ Video downloaded!';
         };
         mediaRecorder.start();
-        document.getElementById('status').textContent = '🔴 Recording Reel...';
+        document.getElementById('status').textContent = '🔴 Recording... (Tip: Press Win+Alt+R to record voice too)';
         document.getElementById('stopBtn').style.display = 'inline-block';
       } else {
-        document.getElementById('status').textContent = '▶ Playing preview...';
+        document.getElementById('status').textContent = '🔊 Playing with Auto Kannada Voice...';
       }
 
       requestAnimationFrame(renderFrame);
@@ -347,7 +363,7 @@
 
     function stopPlayback() {
       isPlaying = false;
-      if (audioEl) { audioEl.pause(); audioEl = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
       document.getElementById('stopBtn').style.display = 'none';
     }
