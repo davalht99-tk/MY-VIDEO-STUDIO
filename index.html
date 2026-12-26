@@ -3,307 +3,368 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>45s Kannada Instagram Reel Studio</title>
+  <title>Kannada 3D Reel Studio (1080x1920)</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Noto Sans Kannada', system-ui, sans-serif; background: #070b14; color: #f1f5f9; display: flex; height: 100vh; overflow: hidden; }
-    .panel { flex: 1; display: flex; flex-direction: column; padding: 14px; border-right: 1px solid #1e293b; min-width: 0; }
-    .panel:last-child { border-right: none; flex: 1.25; }
-    h2 { margin: 0 0 10px; font-size: 0.98rem; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; }
-    .row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
-    input, select, textarea, button { background: #111827; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; font-size: 0.84rem; font-family: inherit; }
-    button { background: #2563eb; border: none; cursor: pointer; font-weight: 600; transition: 0.15s; }
-    button:hover { background: #1d4ed8; }
-    button.reel { background: linear-gradient(135deg, #e11d48, #9333ea, #f59e0b); color: #fff; }
-    button.reel:hover { filter: brightness(1.1); }
-    button.preset { background: #0f766e; }
-    button.preset:hover { background: #115e59; }
-    button.record { background: #dc2626; }
-    button.record:hover { background: #b91c1c; }
-    button.secondary { background: #334155; }
-    textarea { flex: 1; resize: none; font-family: ui-monospace, 'Noto Sans Kannada', monospace; font-size: 0.8rem; line-height: 1.45; }
-    .stage-wrap { flex: 1; display: flex; align-items: center; justify-content: center; background: #020617; border: 1px solid #334155; border-radius: 8px; overflow: hidden; padding: 8px; }
-    #previewFrame { width: 340px; height: 604px; border: 2px solid #e11d48; border-radius: 14px; background: #000; transition: all 0.25s; box-shadow: 0 0 25px rgba(225, 29, 72, 0.25); }
-    #previewFrame.wide { width: 100%; height: 100%; border: none; border-radius: 0; box-shadow: none; }
-    #timerBadge { font-size: 0.8rem; background: #1e293b; padding: 3px 8px; border-radius: 4px; color: #fbbf24; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d1117; color: #e6edf3;
+      font-family: 'Noto Sans Kannada', system-ui, sans-serif;
+      display: flex; flex-wrap: wrap; min-height: 100vh; padding: 16px; gap: 20px;
+      justify-content: center; align-items: flex-start;
+    }
+    .panel {
+      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+      padding: 18px; width: 420px; max-width: 100%;
+    }
+    h1 { font-size: 1.2rem; color: #58a6ff; margin-bottom: 10px; }
+    label { display: block; font-size: 0.85rem; color: #8b949e; margin: 10px 0 4px; }
+    textarea, input[type="file"], select {
+      width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d;
+      border-radius: 8px; padding: 8px; font-family: inherit; font-size: 0.9rem;
+    }
+    textarea { height: 220px; line-height: 1.45; }
+    .btn-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    button {
+      flex: 1; padding: 11px; border: none; border-radius: 8px; font-weight: 800;
+      cursor: pointer; font-size: 0.9rem; transition: 0.2s;
+    }
+    #playBtn { background: #238636; color: #fff; }
+    #recBtn { background: #da3633; color: #fff; }
+    #stopBtn { background: #6e7681; color: #fff; display: none; }
+    button:hover { opacity: 0.9; }
+    .hint { font-size: 0.78rem; color: #8b949e; margin-top: 8px; line-height: 1.4; }
+    .stage-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    canvas {
+      width: 337px; height: 600px; /* Preview scale for 1080x1920 */
+      border-radius: 16px; border: 2px solid #30363d; background: #000;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+    }
+    #status { font-size: 0.85rem; color: #3fb950; font-weight: bold; }
   </style>
+  <script src="https://cloudflare.com"></script>
 </head>
 <body>
+
   <div class="panel">
-    <h2>1. ಕನ್ನಡ Instagram Reel ನಿರ್ದೇಶಕ</h2>
-    <div class="row">
-      <select id="provider">
-        <option value="gemini">Gemini Auto-Latest (Google AI Studio)</option>
-        <option value="groq">ChatGPT-Speed: Llama 3.3 70B (Groq)</option>
-        <option value="openrouter">Claude-Style Coder: Free Models (OpenRouter)</option>
-      </select>
-      <select id="langSelect">
-        <option value="kn">ಕನ್ನಡ ಧ್ವನಿ + ಶೀರ್ಷಿಕೆ (Kannada)</option>
-        <option value="en">English Voice & Captions</option>
-      </select>
-    </div>
+    <h1>🎬 Kannada 3D Reel Studio (9:16)</h1>
+    <p class="hint">Format: <b>Duration(sec) | SceneType | Badge | Main Kannada Caption</b><br>
+    SceneTypes: <code>hook</code>, <code>mix</code>, <code>leaf</code>, <code>warn</code></p>
 
-    <div class="row">
-      <input type="password" id="apiKey" style="flex:1;" placeholder="Paste Free API Key" />
-      <button class="secondary" onclick="saveKey()">Save Key</button>
-    </div>
+    <label>1. Reel Script & Scene Timeline (Editable)</label>
+    <textarea id="scriptInput">4 | hook | ❌ ತಪ್ಪು ಮಾಡಬೇಡಿ! | ಗಂಜಲನ ಹಾಗೇ ಬೆಳೆಗೆ ಹೊಡೀತೀರಾ? ಎಳೆ ಎಲೆ ಸುಟ್ಟು ಹೋಗಬಹುದು!
+6 | mix | 🔬 3D ವಿವರಣೆ | ಹಸಿ ಗಂಜಲದಲ್ಲಿ ಅಮೋನಿಯಾ ಮತ್ತು ಉಪ್ಪಿನ ಅಂಶ ಹೆಚ್ಚಾಗಿರುತ್ತದೆ.
+6 | mix | ✅ ಹಂತ 1: 15 ದಿನ | ಪ್ಲಾಸ್ಟಿಕ್ ಡ್ರಮ್‌ನಲ್ಲಿ 15 ದಿನ ನೆರಳಿನಲ್ಲಿ ಕೊಳೆಯಲು ಬಿಡಿ.
+7 | mix | ✅ ಹಂತ 2: 1:9 ಅನುಪಾತ | 1 ಲೀಟರ್ ಹಳೆಯ ಗಂಜಲಕ್ಕೆ 9 ಲೀಟರ್ ನೀರು ಬೆರೆಸಿ.
+7 | leaf | ⚠️ ಎಚ್ಚರಿಕೆ! | ಮಧ್ಯಾಹ್ನದ ಬಿಸಿಲಿನಲ್ಲಿ ಸಿಂಪಡಿಸಬೇಡಿ—ಸಂಜೆ ಮಾತ್ರ ಬಳಸಿ!</textarea>
 
-    <div class="row">
-      <button class="reel" onclick="applyPreset('reel')">📸 45s Realistic Reel (Characters + Voice)</button>
-      <button class="preset" onclick="applyPreset('map')">🌍 Satellite Map Reel</button>
-      <button class="preset" onclick="applyPreset('threejs')">✨ 3D Cinema Reel</button>
-    </div>
+    <label>2. Optional Kannada Voiceover (.mp3 / .wav)</label>
+    <input type="file" id="audioFile" accept="audio/*" />
+    <p class="hint">Tip: Generate free voiceover in Microsoft Edge Read Aloud (<b>kn-IN-GaganNeural</b>) or ElevenLabs and upload here, or run without audio and add voiceover in CapCut.</p>
 
-    <div class="row">
-      <input type="text" id="topicInput" style="flex:1;" placeholder="ವಿಷಯ ಬರೆಯಿರಿ (ಉದಾ: ಹಂಪಿ ಸಾಮ್ರಾಜ್ಯದ ಕಥೆ, ರೈತನ ಜೀವನ, ರೋಣ)..." />
-      <button onclick="generate()">Generate Reel</button>
+    <div class="btn-row">
+      <button id="playBtn">▶ Preview Reel</button>
+      <button id="recBtn">⏺ Record & Download 1080p</button>
+      <button id="stopBtn">⏹ Stop & Save</button>
     </div>
-
-    <div class="row">
-      <button class="secondary" onclick="speakKannadaCaptions()">🔊 ಕನ್ನಡ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ</button>
-      <button class="secondary" onclick="stopVoice()">⏹ Stop</button>
-      <button class="secondary" onclick="downloadFile('45s-kannada-reel.html', extractHtml(outputArea.value))">💾 Export HTML</button>
-    </div>
-
-    <textarea id="outputArea" placeholder="1. ವಿಷಯ ಬರೆಯಿರಿ (ಉದಾ: ಹಂಪಿ ಇತಿಹಾಸ, ಕರ್ನಾಟಕ ರೈತ, ಹುಬ್ಬಳ್ಳಿ)&#10;2. '📸 45s Realistic Reel' ಒತ್ತಿ&#10;3. Generate Reel ಒತ್ತಿ!"></textarea>
+    <p id="status" style="margin-top:10px;">Ready (1080 × 1920 HD)</p>
   </div>
 
-  <div class="panel">
-    <h2>
-      <span>2. 9:16 Instagram Reel Stage (ಕನ್ನಡ)</span>
-      <span id="timerBadge">Ready: 45.0s</span>
-    </h2>
-    <div class="row">
-      <button onclick="renderPreview()">▶ Launch Reel</button>
-      <button class="secondary" onclick="toggleAspect()">📱 9:16 Reel / 16:9 Wide</button>
-      <button class="record" onclick="record45Seconds()">⏺ Record 45s Reel Video</button>
-      <button class="secondary" onclick="toggleFullscreen()">⛶ Fullscreen</button>
-    </div>
-    <div class="stage-wrap">
-      <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
-    </div>
+  <div class="stage-wrap">
+    <canvas id="outCanvas" width="1080" height="1920"></canvas>
+    <span class="hint">Output resolution: 1080 × 1920 (Full HD Reel)</span>
   </div>
 
   <script>
-    const keyInput = document.getElementById('apiKey');
-    const providerSelect = document.getElementById('provider');
-    const langSelect = document.getElementById('langSelect');
-    const outputArea = document.getElementById('outputArea');
-    const topicInput = document.getElementById('topicInput');
-    const timerBadge = document.getElementById('timerBadge');
-    const previewFrame = document.getElementById('previewFrame');
+    const outCanvas = document.getElementById('outCanvas');
+    const ctx = outCanvas.getContext('2d');
+    const W = 1080, H = 1920;
 
-    function saveKey() {
-      localStorage.setItem('key_' + providerSelect.value, keyInput.value.trim());
-      alert('API Key saved!');
-    }
-    providerSelect.addEventListener('change', () => {
-      keyInput.value = localStorage.getItem('key_' + providerSelect.value) || '';
+    // Offscreen Three.js 3D Renderer
+    const glCanvas = document.createElement('canvas');
+    glCanvas.width = W; glCanvas.height = H;
+    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true });
+    renderer.setSize(W, H);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b132b);
+    scene.fog = new THREE.FogExp2(0x0b132b, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 100);
+    camera.position.set(0, 1.4, 6.2);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const dirLight = new THREE.DirectionalLight(0xfff4d6, 1.3);
+    dirLight.position.set(4, 7, 5);
+    scene.add(dirLight);
+    const rimLight = new THREE.PointLight(0x00f5d4, 1.5, 15);
+    rimLight.position.set(-3, 3, -2);
+    scene.add(rimLight);
+
+    // Floor Grid
+    const grid = new THREE.GridHelper(16, 16, 0x1c7ed6, 0x182848);
+    grid.position.y = -1.5;
+    scene.add(grid);
+
+    // === 3D PROPS GROUP (Center Stage) ===
+    const propGroup = new THREE.Group();
+    scene.add(propGroup);
+
+    // Beaker 1 (Concentrate) & Beaker 2 (Water Mix)
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.1
     });
-    keyInput.value = localStorage.getItem('key_' + providerSelect.value) || '';
+    const tank1 = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 2.0, 32), glassMat);
+    tank1.position.set(-1.05, 0.1, 0);
+    const liq1 = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.7, 0.7, 0.6, 32),
+      new THREE.MeshStandardMaterial({ color: 0xf59f00, emissive: 0x663c00 })
+    );
+    liq1.position.set(-1.05, -0.55, 0);
 
-    function speakLine(text, langCode) {
-      if (!text) return;
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = langCode || (langSelect.value === 'kn' ? 'kn-IN' : 'en-IN');
-      u.rate = 0.95;
-      const voices = speechSynthesis.getVoices();
-      const matchVoice = voices.find(function(v) { return v.lang && v.lang.toLowerCase().indexOf(u.lang.toLowerCase().slice(0, 2)) === 0; });
-      if (matchVoice) u.voice = matchVoice;
-      speechSynthesis.speak(u);
+    const tank2 = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.4, 32), glassMat);
+    tank2.position.set(1.0, 0.3, 0);
+    const liq2 = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.9, 0.9, 1.85, 32),
+      new THREE.MeshStandardMaterial({ color: 0x20c997, emissive: 0x084c38 })
+    );
+    liq2.position.set(1.0, 0.05, 0);
+
+    // 3D Leaf / Crop Model
+    const leafGroup = new THREE.Group();
+    const stem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.12, 2.4, 16),
+      new THREE.MeshStandardMaterial({ color: 0x2b8a3e })
+    );
+    leafGroup.add(stem);
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x51cf66, roughness: 0.4 });
+    for (let i = 0; i < 4; i++) {
+      const blade = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 16), leafMat);
+      blade.scale.set(1.8, 0.12, 0.55);
+      blade.position.set(i % 2 === 0 ? 0.75 : -0.75, -0.3 + i * 0.45, 0);
+      blade.rotation.z = i % 2 === 0 ? 0.35 : -0.35;
+      leafGroup.add(blade);
     }
+    leafGroup.position.set(0, 0.3, 0);
 
-    window.addEventListener('message', function(e) {
-      if (e.data && e.data.type === 'SPEAK_CAPTION') {
-        speakLine(e.data.text, e.data.lang);
-      }
-    });
+    // 3D Warning Octahedron
+    const warnMesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(1.1, 0),
+      new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0x7a0000, wireframe: false })
+    );
+    warnMesh.position.set(0, 0.5, 0);
 
-    let activePromptTemplate = '';
+    propGroup.add(tank1, liq1, tank2, liq2, leafGroup, warnMesh);
 
-    function getLangInstruction() {
-      if (langSelect.value === 'kn') {
-        return 'CRITICAL KANNADA LANGUAGE RULE:\n' +
-          '1. Every single on-screen headline, badge, and bottom caption MUST be written in natural, emotional, punchy Kannada script (ಕನ್ನಡ) using Google Font "Noto Sans Kannada" loaded via CDN. ZERO English words visible on screen.\n' +
-          '2. At the start of each of the 5 acts (0s, 9s, 18s, 27s, 36s), update the Kannada caption AND trigger voiceover by calling: window.parent.postMessage({ type: "SPEAK_CAPTION", text: currentKannadaCaption, lang: "kn-IN" }, "*");';
-      }
-      return 'Write all on-screen headlines and bottom captions in crisp English and at each act (0s, 9s, 18s, 27s, 36s) call window.parent.postMessage({ type: "SPEAK_CAPTION", text: currentCaption, lang: "en-IN" }, "*");';
-    }
+    // === 3D TALKING PRESENTER AVATAR (Bottom-Right Corner) ===
+    const avatar = new THREE.Group();
+    avatar.position.set(1.35, -1.25, 2.2);
+    avatar.scale.set(0.75, 0.75, 0.75);
+    scene.add(avatar);
 
-    function applyPreset(type) {
-      const topic = topicInput.value.trim() || 'ಹಂಪಿ ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯದ ವೈಭವ';
-      const langRule = getLangInstruction();
-      if (type === 'reel') {
-        activePromptTemplate = 'Create a single-file, self-contained HTML5 vertical 9:16 Instagram Reel (45 seconds, 5 acts of 9 seconds each) about: "' + topic + '" featuring PHOTOREALISTIC visuals and realistic human characters.\n' +
-          langRule + '\n' +
-          'HOW TO GENERATE REALISTIC VISUALS & CHARACTERS:\n' +
-          '- Create 5 distinct scenes (Act 1: 0-9s Hook with expressive realistic main character, Act 2: 9-18s Dramatic environment & action, Act 3: 18-27s Emotional close-up character portrait, Act 4: 27-36s Epic wide cinematic scene, Act 5: 36-45s Inspiring finale).\n' +
-          '- For EACH of the 5 scenes, load a real AI-generated photorealistic vertical image using this exact URL format (replacing spaces with %20 and keeping the English visual description detailed with "photorealistic, 8k, cinematic lighting, realistic human character, shallow depth of field, movie still"):\n' +
-          '  https://pollinations.ai (use unique seeds 101, 102, 103, 104, 105).\n' +
-          '- Preload all 5 images immediately on page load with a sleek dark loading screen for 2 seconds so there are zero blank frames.\n' +
-          '- Animate each scene over 9 seconds using smooth CSS Ken Burns camera zoom/pan (scale 1.0 to 1.15), subtle film grain/vignette overlay, smooth crossfade transitions between acts, a top Instagram-style progress bar, and bold high-contrast Reels captions in the lower third.\n' +
-          '- Return ONLY complete valid HTML code inside ```html blocks.';
-      } else if (type === 'map') {
-        activePromptTemplate = 'Create a single-file HTML5 + Leaflet.js (Esri World Imagery satellite tiles via CDN) vertical 9:16 45-second Instagram Reel zooming into: "' + topic + '" across 5 acts (9s each) with glassmorphism cards and bold Reels captions.\n' + langRule + '\nReturn ONLY valid HTML inside ```html blocks.';
-      } else {
-        activePromptTemplate = 'Create a single-file HTML5 + Three.js (via CDN) vertical 9:16 45-second Instagram Reel about: "' + topic + '" with ACESFilmicToneMapping, glowing particles, smooth camera dolly, and bold Reels captions changing every 9 seconds.\n' + langRule + '\nReturn ONLY valid HTML inside ```html blocks.';
-      }
-      outputArea.value = 'Instagram Reel Preset loaded for "' + topic + '". Click Generate Reel!';
-    }
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.45 })
+    );
+    head.position.y = 0.85;
+    avatar.add(head);
 
-    function extractHtml(raw) {
-      const start = raw.indexOf('```html');
-      if (start !== -1) {
-        const after = raw.slice(start + 7);
-        const end = after.indexOf('```');
-        return end !== -1 ? after.slice(0, end).trim() : after.trim();
-      }
-      return raw;
-    }
+    // Eyes & Glasses
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), eyeMat);
+    eyeL.position.set(-0.18, 0.92, 0.48);
+    const eyeR = eyeL.clone();
+    eyeR.position.x = 0.18;
+    avatar.add(eyeL, eyeR);
 
-    const G_HOST = ['generativelanguage', 'googleapis', 'com'].join('.');
-    const Q_HOST = ['api', 'groq', 'com'].join('.');
-    const O_HOST = ['openrouter', 'ai'].join('.');
+    // Animated Talking Jaw/Mouth
+    const mouth = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 0.08, 0.1),
+      new THREE.MeshBasicMaterial({ color: 0x801818 })
+    );
+    mouth.position.set(0, 0.66, 0.5);
+    avatar.add(mouth);
 
-    async function findBestGeminiModel(key) {
-      const listUrl = 'https://' + G_HOST + '/v1beta/models?key=' + encodeURIComponent(key);
-      const res = await fetch(listUrl);
-      const data = await res.json();
-      if (!data.models) throw new Error(data.error ? data.error.message : 'Could not list Gemini models');
-      const valid = data.models
-        .filter(function(m) { return m.supportedGenerationMethods && m.supportedGenerationMethods.indexOf('generateContent') !== -1; })
-        .map(function(m) { return m.name.replace('models/', ''); });
-      const preferred = ['gemini-3.1-flash-lite', 'gemini-3.1-flash-lite-preview', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
-      for (let i = 0; i < preferred.length; i++) {
-        if (valid.indexOf(preferred[i]) !== -1) return preferred[i];
-      }
-      return valid.at(0);
-    }
+    // Torso
+    const bodyMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.45, 0.65, 1.1, 24),
+      new THREE.MeshStandardMaterial({ color: 0x1971c2 })
+    );
+    bodyMesh.position.y = -0.15;
+    avatar.add(bodyMesh);
 
-    async function generate() {
-      const key = keyInput.value.trim();
-      const topic = topicInput.value.trim();
-      if (!key) return alert('Please paste your free API key first.');
-      if (!activePromptTemplate && !topic) return alert('Select a preset or type a topic.');
-
-      if (!activePromptTemplate && topic) applyPreset('reel');
-      const finalPrompt = activePromptTemplate;
-      outputArea.value = 'Realistic Visuals + Characters + ಕನ್ನಡ Voice Reel ಸಿದ್ಧವಾಗುತ್ತಿದೆ...';
-
-      try {
-        if (providerSelect.value === 'gemini') {
-          const model = await findBestGeminiModel(key);
-          outputArea.value = 'Using (' + model + ') to direct your 45s Realistic Instagram Reel...';
-          const endpoint = 'https://' + G_HOST + '/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: finalPrompt }] }] })
-          });
-          const data = await res.json();
-          const firstCand = data.candidates ? data.candidates.at(0) : null;
-          const firstPart = firstCand && firstCand.content && firstCand.content.parts ? firstCand.content.parts.at(0) : null;
-          outputArea.value = (firstPart && firstPart.text) || JSON.stringify(data, null, 2);
-        } else if (providerSelect.value === 'groq') {
-          const endpoint = 'https://' + Q_HOST + '/openai/v1/chat/completions';
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-            body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: finalPrompt }] })
-          });
-          const data = await res.json();
-          const firstChoice = data.choices ? data.choices.at(0) : null;
-          outputArea.value = (firstChoice && firstChoice.message && firstChoice.message.content) || JSON.stringify(data, null, 2);
-        } else {
-          const endpoint = 'https://' + O_HOST + '/api/v1/chat/completions';
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-            body: JSON.stringify({ model: 'openrouter/free', messages: [{ role: 'user', content: finalPrompt }] })
-          });
-          const data = await res.json();
-          const firstChoice = data.choices ? data.choices.at(0) : null;
-          outputArea.value = (firstChoice && firstChoice.message && firstChoice.message.content) || JSON.stringify(data, null, 2);
-        }
-        activePromptTemplate = '';
-        if (outputArea.value.indexOf('<html') !== -1 || outputArea.value.indexOf('```html') !== -1) renderPreview();
-      } catch (err) {
-        outputArea.value = 'Error: ' + err.message;
-      }
-    }
-
-    function renderPreview() {
-      speechSynthesis.cancel();
-      previewFrame.srcdoc = extractHtml(outputArea.value);
-    }
-
-    function toggleAspect() {
-      previewFrame.classList.toggle('wide');
-    }
-
-    function toggleFullscreen() {
-      if (previewFrame.requestFullscreen) previewFrame.requestFullscreen();
-    }
-
-    async function record45Seconds() {
-      try {
-        const stream = await navigator.mediaDevices.getDisplayMedia({
-          video: { frameRate: 60 },
-          audio: true,
-          preferCurrentTab: true
-        });
-        const track = stream.getVideoTracks().at(0);
-        if (window.CropTarget && track && track.cropTo) {
-          const cropTarget = await CropTarget.fromElement(previewFrame);
-          await track.cropTo(cropTarget);
-        }
-        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-        const chunks = new Array();
-        recorder.ondataavailable = function(e) { if (e.data.size > 0) chunks.push(e.data); };
-        recorder.onstop = function() {
-          const blob = new Blob(chunks, { type: 'video/webm' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'kannada-instagram-reel-45s.webm';
-          a.click();
-          stream.getTracks().forEach(function(t) { t.stop(); });
-          timerBadge.textContent = 'Saved 45s Reel!';
+    // Parse Script Timeline
+    function parseScenes() {
+      const lines = document.getElementById('scriptInput').value.trim().split('\n');
+      let t = 0;
+      return lines.map(line => {
+        const parts = line.split('|').map(s => s.trim());
+        const dur = parseFloat(parts[0]) || 5;
+        const item = {
+          start: t, end: t + dur,
+          type: (parts[1] || 'mix').toLowerCase(),
+          badge: parts[2] || '✅ ಮಾಹಿತಿ',
+          text: parts[3] || ''
         };
+        t += dur;
+        return item;
+      });
+    }
 
-        renderPreview();
-        recorder.start();
-        let remaining = 45;
-        timerBadge.textContent = 'Recording Reel: ' + remaining + 's';
-        const interval = setInterval(function() {
-          remaining--;
-          timerBadge.textContent = 'Recording Reel: ' + remaining + 's';
-          if (remaining <= 0) {
-            clearInterval(interval);
-            if (recorder.state !== 'inactive') recorder.stop();
-          }
-        }, 1000);
-      } catch (err) {
-        alert('Recording cancelled: ' + err.message);
+    // Wrap Kannada text on 2D Overlay
+    function drawWrappedText(text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '', lines = [];
+      for (let w of words) {
+        const test = line + w + ' ';
+        if (ctx.measureText(test).width > maxWidth && line !== '') {
+          lines.push(line.trim());
+          line = w + ' ';
+        } else {
+          line = test;
+        }
       }
+      lines.push(line.trim());
+      lines.forEach((l, idx) => ctx.fillText(l, x, y + idx * lineHeight));
     }
 
-    function speakKannadaCaptions() {
-      const matches = outputArea.value.match(/[\u0C80-\u0CFF][^"'`<>{}\n]*/g);
-      const text = matches ? matches.join('. ') : 'ಕನ್ನಡ ರೀಲ್ ಸಿದ್ಧವಾಗಿದೆ.';
-      speakLine(text.slice(0, 1200), 'kn-IN');
+    let isPlaying = false, startTime = 0, scenes = [], totalDuration = 30;
+    let mediaRecorder = null, chunks = [], audioEl = null;
+
+    function renderFrame(now) {
+      if (!isPlaying) return;
+      const elapsed = (now - startTime) / 1000;
+      if (elapsed >= totalDuration) {
+        stopPlayback();
+        return;
+      }
+
+      const active = scenes.find(s => elapsed >= s.start && elapsed < s.end) || scenes[scenes.length - 1];
+
+      // Switch 3D Scene Visibility & Colors
+      tank1.visible = tank2.visible = liq1.visible = liq2.visible = (active.type === 'mix' || active.type === 'hook');
+      leafGroup.visible = (active.type === 'leaf' || active.type === 'hook');
+      warnMesh.visible = (active.type === 'warn');
+
+      if (active.type === 'hook') {
+        leafMat.color.setHex(0xd9480f); // Scorched orange-red leaf
+        leafGroup.position.set(1.1, 0.2, 0);
+        tank1.position.x = -1.1; liq1.position.x = -1.1;
+        tank2.visible = liq2.visible = false;
+      } else if (active.type === 'leaf') {
+        leafMat.color.setHex(0x40c057); // Healthy green leaf
+        leafGroup.position.set(0, 0.3, 0);
+      } else if (active.type === 'mix') {
+        tank1.position.x = -1.05; liq1.position.x = -1.05;
+      }
+
+      // 3D Animations
+      propGroup.rotation.y = Math.sin(elapsed * 1.2) * 0.45;
+      warnMesh.rotation.y = elapsed * 2.5;
+      warnMesh.rotation.x = elapsed * 1.5;
+
+      // Avatar Talking Lip-Sync & Head Nod
+      mouth.scale.y = 0.6 + Math.abs(Math.sin(elapsed * 16)) * 2.4;
+      head.rotation.y = -0.35 + Math.sin(elapsed * 2.2) * 0.12;
+      head.rotation.x = Math.sin(elapsed * 3.1) * 0.06;
+
+      renderer.render(scene, camera);
+
+      // Composite 3D + Viral Kannada Captions onto 1080x1920 Canvas
+      ctx.drawImage(glCanvas, 0, 0, W, H);
+
+      // Top Progress Bar
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.fillRect(40, 55, W - 80, 12);
+      ctx.fillStyle = '#ffd43b';
+      ctx.fillRect(40, 55, (W - 80) * (elapsed / totalDuration), 12);
+
+      // Badge Pill (Top-Center)
+      const isWarn = active.badge.includes('⚠') || active.badge.includes('❌');
+      ctx.fillStyle = isWarn ? '#e03131' : '#2f9e44';
+      ctx.beginPath();
+      ctx.roundRect(140, 150, W - 280, 110, 30);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 54px "Noto Sans Kannada", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(active.badge, W / 2, 223);
+
+      // Main Kannada Caption Box (Lower-Middle)
+      ctx.fillStyle = 'rgba(10, 15, 28, 0.82)';
+      ctx.beginPath();
+      ctx.roundRect(65, 1180, W - 130, 360, 32);
+      ctx.fill();
+      ctx.strokeStyle = isWarn ? '#ff6b6b' : '#ffd43b';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffd43b';
+      ctx.font = '800 58px "Noto Sans Kannada", sans-serif';
+      ctx.textAlign = 'center';
+      drawWrappedText(active.text, W / 2, 1275, W - 210, 82);
+
+      requestAnimationFrame(renderFrame);
     }
 
-    function stopVoice() { speechSynthesis.cancel(); }
+    function startStudio(record = false) {
+      scenes = parseScenes();
+      totalDuration = scenes[scenes.length - 1].end;
+      isPlaying = true;
+      startTime = performance.now();
 
-    function downloadFile(filename, content) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
-      a.download = filename;
-      a.click();
+      const fileInput = document.getElementById('audioFile');
+      let stream = outCanvas.captureStream(30);
+
+      if (fileInput.files && fileInput.files[0]) {
+        const url = URL.createObjectURL(fileInput.files[0]);
+        audioEl = new Audio(url);
+        audioEl.play();
+        if (record && audioEl.captureStream) {
+          const audioTracks = audioEl.captureStream().getAudioTracks();
+          audioTracks.forEach(t => stream.addTrack(t));
+        }
+      }
+
+      if (record) {
+        chunks = [];
+        mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'kannada-3d-reel-1080x1920.webm';
+          a.click();
+          document.getElementById('status').textContent = '✅ Video downloaded!';
+        };
+        mediaRecorder.start();
+        document.getElementById('status').textContent = '🔴 Recording 1080×1920 Reel...';
+        document.getElementById('stopBtn').style.display = 'inline-block';
+      } else {
+        document.getElementById('status').textContent = '▶ Playing preview...';
+      }
+
+      requestAnimationFrame(renderFrame);
     }
+
+    function stopPlayback() {
+      isPlaying = false;
+      if (audioEl) { audioEl.pause(); audioEl = null; }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      document.getElementById('stopBtn').style.display = 'none';
+    }
+
+    document.getElementById('playBtn').onclick = () => { stopPlayback(); startStudio(false); };
+    document.getElementById('recBtn').onclick = () => { stopPlayback(); startStudio(true); };
+    document.getElementById('stopBtn').onclick = stopPlayback;
   </script>
 </body>
 </html>
