@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>45s Ultimate All-in-One AI Video Studio</title>
+  <title>45s Ultimate Kannada AI Video Studio</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070b14; color: #f1f5f9; display: flex; height: 100vh; overflow: hidden; }
+    body { margin: 0; font-family: 'Noto Sans Kannada', system-ui, sans-serif; background: #070b14; color: #f1f5f9; display: flex; height: 100vh; overflow: hidden; }
     .panel { flex: 1; display: flex; flex-direction: column; padding: 14px; border-right: 1px solid #1e293b; min-width: 0; }
     .panel:last-child { border-right: none; flex: 1.3; }
     h2 { margin: 0 0 10px; font-size: 0.98rem; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; }
     .row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
-    input, select, textarea, button { background: #111827; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; font-size: 0.84rem; }
+    input, select, textarea, button { background: #111827; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; font-size: 0.84rem; font-family: inherit; }
     button { background: #2563eb; border: none; cursor: pointer; font-weight: 600; transition: 0.15s; }
     button:hover { background: #1d4ed8; }
     button.master { background: linear-gradient(135deg, #d97706, #ea580c); color: #fff; }
@@ -21,7 +22,7 @@
     button.record { background: #dc2626; }
     button.record:hover { background: #b91c1c; }
     button.secondary { background: #334155; }
-    textarea { flex: 1; resize: none; font-family: ui-monospace, monospace; font-size: 0.8rem; line-height: 1.45; }
+    textarea { flex: 1; resize: none; font-family: ui-monospace, 'Noto Sans Kannada', monospace; font-size: 0.8rem; line-height: 1.45; }
     .stage-wrap { flex: 1; display: flex; align-items: center; justify-content: center; background: #020617; border: 1px solid #334155; border-radius: 8px; overflow: hidden; }
     #previewFrame { width: 100%; height: 100%; border: none; background: #000; transition: all 0.25s; }
     #previewFrame.vertical { width: 340px; height: 604px; border: 2px solid #38bdf8; border-radius: 12px; }
@@ -30,41 +31,48 @@
 </head>
 <body>
   <div class="panel">
-    <h2>1. All-in-One AI Video Director</h2>
+    <h2>1. ಕನ್ನಡ AI ವಿಡಿಯೋ ನಿರ್ದೇಶಕ (Kannada Studio)</h2>
     <div class="row">
       <select id="provider">
         <option value="gemini">Gemini Auto-Latest (Google AI Studio)</option>
         <option value="groq">ChatGPT-Speed: Llama 3.3 70B (Groq)</option>
         <option value="openrouter">Claude-Style Coder: Free Models (OpenRouter)</option>
       </select>
-      <input type="password" id="apiKey" style="flex:1;" placeholder="Paste Free API Key" />
-      <button class="secondary" onclick="saveKey()">Save</button>
+      <select id="langSelect">
+        <option value="kn">ಕನ್ನಡ ಧ್ವನಿ + ಶೀರ್ಷಿಕೆ (Kannada Voice & Captions)</option>
+        <option value="en">English Voice & Captions</option>
+      </select>
     </div>
 
     <div class="row">
-      <button class="master" onclick="applyPreset('ultimate')">🔥 45s Ultimate All-in-One</button>
+      <input type="password" id="apiKey" style="flex:1;" placeholder="Paste Free API Key" />
+      <button class="secondary" onclick="saveKey()">Save Key</button>
+    </div>
+
+    <div class="row">
+      <button class="master" onclick="applyPreset('ultimate')">🔥 45s Ultimate All-in-One (ಕನ್ನಡ)</button>
       <button class="preset" onclick="applyPreset('threejs')">✨ 3D Only</button>
       <button class="preset" onclick="applyPreset('map')">🌍 Map Zoom</button>
       <button class="preset" onclick="applyPreset('motion')">🎬 Motion Text</button>
     </div>
 
     <div class="row">
-      <input type="text" id="topicInput" style="flex:1;" placeholder="Enter topic (e.g., Ron Karnataka, Hubballi, Ancient Hampi)..." />
+      <input type="text" id="topicInput" style="flex:1;" placeholder="ವಿಷಯ ಬರೆಯಿರಿ (ಉದಾ: ರೋಣ ಕರ್ನಾಟಕ, ಹುಬ್ಬಳ್ಳಿ, ಹಂಪಿ)..." />
       <button onclick="generate()">Generate</button>
     </div>
 
     <div class="row">
-      <button class="secondary" onclick="speakScript()">🔊 Test Voice</button>
+      <button class="secondary" onclick="speakKannadaCaptions()">🔊 ಕನ್ನಡ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ (Test Kannada Voice)</button>
       <button class="secondary" onclick="stopVoice()">⏹ Stop</button>
-      <button class="secondary" onclick="downloadFile('45s-ultimate-scene.html', extractHtml(outputArea.value))">💾 Export HTML</button>
+      <button class="secondary" onclick="downloadFile('45s-kannada-scene.html', extractHtml(outputArea.value))">💾 Export HTML</button>
     </div>
 
-    <textarea id="outputArea" placeholder="1. Type your topic above&#10;2. Click '🔥 45s Ultimate All-in-One'&#10;3. Click Generate!"></textarea>
+    <textarea id="outputArea" placeholder="1. ವಿಷಯ ಬರೆಯಿರಿ (ಉದಾ: ರೋಣ, ಹುಬ್ಬಳ್ಳಿ, ಹಂಪಿ)&#10;2. '🔥 45s Ultimate All-in-One (ಕನ್ನಡ)' ಒತ್ತಿ&#10;3. Generate ಒತ್ತಿ!"></textarea>
   </div>
 
   <div class="panel">
     <h2>
-      <span>2. Live Cinema Stage</span>
+      <span>2. Live Cinema Stage (ಕನ್ನಡ ಧ್ವನಿ + ಶೀರ್ಷಿಕೆ)</span>
       <span id="timerBadge">Ready: 45.0s</span>
     </h2>
     <div class="row">
@@ -81,6 +89,7 @@
   <script>
     const keyInput = document.getElementById('apiKey');
     const providerSelect = document.getElementById('provider');
+    const langSelect = document.getElementById('langSelect');
     const outputArea = document.getElementById('outputArea');
     const topicInput = document.getElementById('topicInput');
     const timerBadge = document.getElementById('timerBadge');
@@ -95,28 +104,57 @@
     });
     keyInput.value = localStorage.getItem('key_' + providerSelect.value) || '';
 
+    function speakLine(text, langCode) {
+      if (!text) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = langCode || (langSelect.value === 'kn' ? 'kn-IN' : 'en-IN');
+      u.rate = 0.95;
+      const voices = speechSynthesis.getVoices();
+      const matchVoice = voices.find(function(v) { return v.lang && v.lang.toLowerCase().indexOf(u.lang.toLowerCase().slice(0, 2)) === 0; });
+      if (matchVoice) u.voice = matchVoice;
+      speechSynthesis.speak(u);
+    }
+
+    window.addEventListener('message', function(e) {
+      if (e.data && e.data.type === 'SPEAK_CAPTION') {
+        speakLine(e.data.text, e.data.lang);
+      }
+    });
+
     let activePromptTemplate = '';
 
+    function getLangInstruction() {
+      if (langSelect.value === 'kn') {
+        return 'CRITICAL KANNADA RULE:\n' +
+          '1. Every single on-screen title, card, label, and bottom caption MUST be written in natural, accurate Kannada script (ಕನ್ನಡ) using Google Font "Noto Sans Kannada" loaded via CDN. Zero English words on screen.\n' +
+          '2. Whenever each of the 5 acts starts (at 0s, 9s, 18s, 27s, 36s), update the bottom Kannada caption AND trigger voiceover by calling BOTH: window.parent.postMessage({ type: "SPEAK_CAPTION", text: currentKannadaCaption, lang: "kn-IN" }, "*"); AND local window.speechSynthesis.';
+      }
+      return 'Write all on-screen titles, cards, and bottom captions in crisp English and at each act (0s, 9s, 18s, 27s, 36s) call window.parent.postMessage({ type: "SPEAK_CAPTION", text: currentCaption, lang: "en-IN" }, "*");';
+    }
+
     function applyPreset(type) {
-      const topic = topicInput.value.trim() || 'Ron Karnataka Heritage & Future';
+      const topic = topicInput.value.trim() || 'ರೋಣ ಕರ್ನಾಟಕ (Ron Karnataka)';
+      const langRule = getLangInstruction();
       if (type === 'ultimate') {
-        activePromptTemplate = 'Create a single-file, self-contained HTML5 ultimate 45-second automated cinema video about: "' + topic + '" combining 3D graphics, satellite map zoom, kinetic typography, subtitles, and auto voiceover.\n' +
+        activePromptTemplate = 'Create a single-file, self-contained HTML5 ultimate 45-second automated cinema video about: "' + topic + '" combining 3D graphics, satellite map zoom, kinetic typography, captions, and synchronized voiceover.\n' +
+          langRule + '\n' +
           'Strict 45-second 5-act structure (9 seconds per act):\n' +
           '- Act 1 (0-9s): Fullscreen Three.js (via CDN) glowing 3D cosmic/geometric intro with ACESFilmicToneMapping, particle dust, and bold kinetic title overlay.\n' +
           '- Act 2 (9-18s): Smooth transition to Leaflet.js (Esri World Imagery satellite tiles via CDN) zooming from space/India down to the exact real-world coordinates of "' + topic + '".\n' +
           '- Act 3 (18-27s): Animated glassmorphism info cards & glowing map markers highlighting key facts/landmarks of "' + topic + '".\n' +
           '- Act 4 (27-36s): Sleek 60fps Canvas/CSS motion graphics showcase with dynamic camera zoom and dramatic visual highlights.\n' +
           '- Act 5 (36-45s): Cinematic 3D & title finale with a clean bottom 45-second progress bar.\n' +
-          '- Audio & Subtitles: Display bold high-contrast subtitles at the bottom changing every 9 seconds, AND automatically speak each act using window.speechSynthesis (lang="en-IN") when the scene starts.\n' +
+          '- Captions: Display bold, high-contrast styled caption boxes at the bottom changing every 9 seconds.\n' +
           '- Return ONLY complete valid HTML code inside ```html blocks.';
       } else if (type === 'threejs') {
-        activePromptTemplate = 'Create a single-file HTML5 + Three.js (via CDN) cinematic 45-second automated 3D animation about: "' + topic + '" with ACESFilmicToneMapping, glowing particles, smooth camera orbit, and subtitles changing every 9 seconds. Return ONLY valid HTML inside ```html blocks.';
+        activePromptTemplate = 'Create a single-file HTML5 + Three.js (via CDN) cinematic 45-second automated 3D animation about: "' + topic + '" with ACESFilmicToneMapping, glowing particles, smooth camera orbit, and styled captions changing every 9 seconds.\n' + langRule + '\nReturn ONLY valid HTML inside ```html blocks.';
       } else if (type === 'map') {
-        activePromptTemplate = 'Create a single-file HTML5 + Leaflet.js (Esri World Imagery satellite tiles via CDN) 45-second automated zoom video about: "' + topic + '" flying through 4 coordinates with glassmorphism cards and subtitles every 9 seconds. Return ONLY valid HTML inside ```html blocks.';
+        activePromptTemplate = 'Create a single-file HTML5 + Leaflet.js (Esri World Imagery satellite tiles via CDN) 45-second automated zoom video about: "' + topic + '" flying through 4 coordinates with glassmorphism cards and styled captions every 9 seconds.\n' + langRule + '\nReturn ONLY valid HTML inside ```html blocks.';
       } else {
-        activePromptTemplate = 'Create a single-file HTML5 + Canvas 2D Apple-keynote-style 45-second kinetic typography & motion graphics video about: "' + topic + '" with 5 acts (every 9 seconds). Return ONLY valid HTML inside ```html blocks.';
+        activePromptTemplate = 'Create a single-file HTML5 + Canvas 2D Apple-keynote-style 45-second kinetic typography & motion graphics video about: "' + topic + '" with 5 acts (every 9 seconds).\n' + langRule + '\nReturn ONLY valid HTML inside ```html blocks.';
       }
-      outputArea.value = 'ALL-IN-ONE Preset loaded for "' + topic + '". Click Generate to build!';
+      outputArea.value = 'Kannada All-in-One Preset loaded for "' + topic + '". Click Generate to build!';
     }
 
     function extractHtml(raw) {
@@ -156,12 +194,12 @@
 
       if (!activePromptTemplate && topic) applyPreset('ultimate');
       const finalPrompt = activePromptTemplate;
-      outputArea.value = 'Directing your All-in-One 45-second production (3D + Satellite Map + Motion + Voice)...';
+      outputArea.value = 'ಕನ್ನಡ ವಿಡಿಯೋ ಸಿದ್ಧವಾಗುತ್ತಿದೆ... (Building your 45s Kannada video)...';
 
       try {
         if (providerSelect.value === 'gemini') {
           const model = await findBestGeminiModel(key);
-          outputArea.value = 'Using (' + model + ') to build your All-in-One 45-second video...';
+          outputArea.value = 'Using (' + model + ') to build your 45-second Kannada video...';
           const endpoint = 'https://' + G_HOST + '/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
           const res = await fetch(endpoint, {
             method: 'POST',
@@ -233,7 +271,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'ultimate-all-in-one-45s.webm';
+          a.download = 'ultimate-kannada-45s.webm';
           a.click();
           stream.getTracks().forEach(function(t) { t.stop(); });
           timerBadge.textContent = 'Saved Clean 45s Clip!';
@@ -256,11 +294,10 @@
       }
     }
 
-    function speakScript() {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(outputArea.value.slice(0, 1500));
-      u.lang = 'en-IN';
-      speechSynthesis.speak(u);
+    function speakKannadaCaptions() {
+      const matches = outputArea.value.match(/[\u0C80-\u0CFF][^"'`<>{}\n]*/g);
+      const text = matches ? matches.join('. ') : 'ಕನ್ನಡ ಶೀರ್ಷಿಕೆಗಳು ಸಿದ್ಧವಾಗಿವೆ.';
+      speakLine(text.slice(0, 1200), 'kn-IN');
     }
 
     function stopVoice() { speechSynthesis.cancel(); }
