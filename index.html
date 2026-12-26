@@ -14,6 +14,8 @@
     input, select, textarea, button { background: #111827; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; font-size: 0.84rem; }
     button { background: #2563eb; border: none; cursor: pointer; font-weight: 600; transition: 0.15s; }
     button:hover { background: #1d4ed8; }
+    button.master { background: linear-gradient(135deg, #d97706, #ea580c); color: #fff; }
+    button.master:hover { filter: brightness(1.1); }
     button.preset { background: #0f766e; }
     button.preset:hover { background: #115e59; }
     button.record { background: #dc2626; }
@@ -40,24 +42,24 @@
     </div>
 
     <div class="row">
-      <button class="preset" onclick="applyPreset('threejs')">✨ 45s Cinema 3D</button>
-      <button class="preset" onclick="applyPreset('map')">🌍 45s Satellite Zoom</button>
-      <button class="preset" onclick="applyPreset('motion')">🎬 45s Motion Graphics</button>
-      <button class="preset" onclick="applyPreset('script')">🎙️ 45s Voice + Prompts</button>
+      <button class="master" onclick="applyPreset('ultimate')">🔥 45s Ultimate All-in-One</button>
+      <button class="preset" onclick="applyPreset('threejs')">✨ 3D Only</button>
+      <button class="preset" onclick="applyPreset('map')">🌍 Map Zoom</button>
+      <button class="preset" onclick="applyPreset('motion')">🎬 Motion Text</button>
     </div>
 
     <div class="row">
-      <input type="text" id="topicInput" style="flex:1;" placeholder="Enter topic (e.g., Sun to Earth, Hubballi, Ancient Hampi)..." />
+      <input type="text" id="topicInput" style="flex:1;" placeholder="Enter topic (e.g., Ron Karnataka, Hubballi, Ancient Hampi)..." />
       <button onclick="generate()">Generate</button>
     </div>
 
     <div class="row">
       <button class="secondary" onclick="speakScript()">🔊 Test Voice</button>
       <button class="secondary" onclick="stopVoice()">⏹ Stop</button>
-      <button class="secondary" onclick="downloadFile('45s-scene.html', extractHtml(outputArea.value))">💾 Export HTML</button>
+      <button class="secondary" onclick="downloadFile('45s-ultimate-scene.html', extractHtml(outputArea.value))">💾 Export HTML</button>
     </div>
 
-    <textarea id="outputArea" placeholder="1. Paste API key & click Save&#10;2. Pick a green preset&#10;3. Type topic & click Generate!"></textarea>
+    <textarea id="outputArea" placeholder="1. Type your topic above&#10;2. Click '🔥 45s Ultimate All-in-One'&#10;3. Click Generate!"></textarea>
   </div>
 
   <div class="panel">
@@ -68,7 +70,7 @@
     <div class="row">
       <button onclick="renderPreview()">▶ Launch</button>
       <button class="secondary" onclick="toggleAspect()">📱 16:9 / 9:16</button>
-      <button class="record" onclick="record45Seconds()">⏺ Record 45s (.webm)</button>
+      <button class="record" onclick="record45Seconds()">⏺ Record Clean 45s Video</button>
       <button class="secondary" onclick="toggleFullscreen()">⛶ Fullscreen</button>
     </div>
     <div class="stage-wrap">
@@ -96,31 +98,25 @@
     let activePromptTemplate = '';
 
     function applyPreset(type) {
-      const topic = topicInput.value.trim() || 'Cinematic Cosmic Journey to Earth';
-      if (type === 'threejs') {
-        activePromptTemplate = 'Create a single-file, self-contained HTML5 + Three.js (via CDN) cinematic 45-second automated animation about: "' + topic + '".\n' +
-          'Requirements:\n' +
-          '- Fullscreen black canvas, ACESFilmicToneMapping, rich rim lighting, glowing particles, smooth camera dolly/orbit keyframes spanning 45 seconds.\n' +
-          '- High-contrast cinematic subtitles at the bottom changing every 9 seconds (5 acts: 0s, 9s, 18s, 27s, 36s).\n' +
-          '- Auto-start smoothly on load with a subtle bottom progress bar.\n' +
+      const topic = topicInput.value.trim() || 'Ron Karnataka Heritage & Future';
+      if (type === 'ultimate') {
+        activePromptTemplate = 'Create a single-file, self-contained HTML5 ultimate 45-second automated cinema video about: "' + topic + '" combining 3D graphics, satellite map zoom, kinetic typography, subtitles, and auto voiceover.\n' +
+          'Strict 45-second 5-act structure (9 seconds per act):\n' +
+          '- Act 1 (0-9s): Fullscreen Three.js (via CDN) glowing 3D cosmic/geometric intro with ACESFilmicToneMapping, particle dust, and bold kinetic title overlay.\n' +
+          '- Act 2 (9-18s): Smooth transition to Leaflet.js (Esri World Imagery satellite tiles via CDN) zooming from space/India down to the exact real-world coordinates of "' + topic + '".\n' +
+          '- Act 3 (18-27s): Animated glassmorphism info cards & glowing map markers highlighting key facts/landmarks of "' + topic + '".\n' +
+          '- Act 4 (27-36s): Sleek 60fps Canvas/CSS motion graphics showcase with dynamic camera zoom and dramatic visual highlights.\n' +
+          '- Act 5 (36-45s): Cinematic 3D & title finale with a clean bottom 45-second progress bar.\n' +
+          '- Audio & Subtitles: Display bold high-contrast subtitles at the bottom changing every 9 seconds, AND automatically speak each act using window.speechSynthesis (lang="en-IN") when the scene starts.\n' +
           '- Return ONLY complete valid HTML code inside ```html blocks.';
+      } else if (type === 'threejs') {
+        activePromptTemplate = 'Create a single-file HTML5 + Three.js (via CDN) cinematic 45-second automated 3D animation about: "' + topic + '" with ACESFilmicToneMapping, glowing particles, smooth camera orbit, and subtitles changing every 9 seconds. Return ONLY valid HTML inside ```html blocks.';
       } else if (type === 'map') {
-        activePromptTemplate = 'Create a single-file HTML5 + Leaflet.js (using Esri World Imagery satellite tiles via CDN) 45-second automated zoom video about: "' + topic + '".\n' +
-          'Requirements:\n' +
-          '- Start zoomed out at space/continent level and smoothly flyTo through 4 dramatic landmarks/coordinates over 45 seconds.\n' +
-          '- Overlay glassmorphism title cards and changing subtitles every 9 seconds.\n' +
-          '- Return ONLY complete valid HTML code inside ```html blocks.';
-      } else if (type === 'motion') {
-        activePromptTemplate = 'Create a single-file HTML5 + Canvas 2D ultra-sleek Apple-keynote-style 45-second kinetic typography & motion graphics video about: "' + topic + '".\n' +
-          'Requirements:\n' +
-          '- 60fps smooth easing animations, glowing gradients, dynamic zoom/pan effects, bold headlines changing across 5 acts (every 9 seconds) for 45 seconds total.\n' +
-          '- Return ONLY complete valid HTML code inside ```html blocks.';
+        activePromptTemplate = 'Create a single-file HTML5 + Leaflet.js (Esri World Imagery satellite tiles via CDN) 45-second automated zoom video about: "' + topic + '" flying through 4 coordinates with glassmorphism cards and subtitles every 9 seconds. Return ONLY valid HTML inside ```html blocks.';
       } else {
-        activePromptTemplate = 'Write an ultimate-quality 45-second video production pack for: "' + topic + '".\n' +
-          'Include:\n1. Exact 45-second spoken voiceover script (105-115 words, punchy and dramatic).\n' +
-          '2. 5 timestamped visual prompts (0-9s, 9-18s, 18-27s, 27-36s, 36-45s) with camera movement, lighting, and color grading cues.';
+        activePromptTemplate = 'Create a single-file HTML5 + Canvas 2D Apple-keynote-style 45-second kinetic typography & motion graphics video about: "' + topic + '" with 5 acts (every 9 seconds). Return ONLY valid HTML inside ```html blocks.';
       }
-      outputArea.value = 'Preset loaded for "' + topic + '". Click Generate to build!';
+      outputArea.value = 'ALL-IN-ONE Preset loaded for "' + topic + '". Click Generate to build!';
     }
 
     function extractHtml(raw) {
@@ -149,7 +145,7 @@
       for (let i = 0; i < preferred.length; i++) {
         if (valid.indexOf(preferred[i]) !== -1) return preferred[i];
       }
-      return valid[0];
+      return valid.at(0);
     }
 
     async function generate() {
@@ -158,13 +154,14 @@
       if (!key) return alert('Please paste your free API key first.');
       if (!activePromptTemplate && !topic) return alert('Select a preset or type a topic.');
 
-      const finalPrompt = activePromptTemplate || topic;
-      outputArea.value = 'Connecting to AI Director & building your 45s scene...';
+      if (!activePromptTemplate && topic) applyPreset('ultimate');
+      const finalPrompt = activePromptTemplate;
+      outputArea.value = 'Directing your All-in-One 45-second production (3D + Satellite Map + Motion + Voice)...';
 
       try {
         if (providerSelect.value === 'gemini') {
           const model = await findBestGeminiModel(key);
-          outputArea.value = 'Using active model (' + model + ') to direct your 45-second scene...';
+          outputArea.value = 'Using (' + model + ') to build your All-in-One 45-second video...';
           const endpoint = 'https://' + G_HOST + '/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
           const res = await fetch(endpoint, {
             method: 'POST',
@@ -172,7 +169,9 @@
             body: JSON.stringify({ contents: [{ parts: [{ text: finalPrompt }] }] })
           });
           const data = await res.json();
-          outputArea.value = (data.candidates && data.candidates[0] && data.candidates[0].content.parts[0].text) || JSON.stringify(data, null, 2);
+          const firstCand = data.candidates ? data.candidates.at(0) : null;
+          const firstPart = firstCand && firstCand.content && firstCand.content.parts ? firstCand.content.parts.at(0) : null;
+          outputArea.value = (firstPart && firstPart.text) || JSON.stringify(data, null, 2);
         } else if (providerSelect.value === 'groq') {
           const endpoint = 'https://' + Q_HOST + '/openai/v1/chat/completions';
           const res = await fetch(endpoint, {
@@ -181,7 +180,8 @@
             body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: finalPrompt }] })
           });
           const data = await res.json();
-          outputArea.value = (data.choices && data.choices[0] && data.choices[0].message.content) || JSON.stringify(data, null, 2);
+          const firstChoice = data.choices ? data.choices.at(0) : null;
+          outputArea.value = (firstChoice && firstChoice.message && firstChoice.message.content) || JSON.stringify(data, null, 2);
         } else {
           const endpoint = 'https://' + O_HOST + '/api/v1/chat/completions';
           const res = await fetch(endpoint, {
@@ -190,7 +190,8 @@
             body: JSON.stringify({ model: 'openrouter/free', messages: [{ role: 'user', content: finalPrompt }] })
           });
           const data = await res.json();
-          outputArea.value = (data.choices && data.choices[0] && data.choices[0].message.content) || JSON.stringify(data, null, 2);
+          const firstChoice = data.choices ? data.choices.at(0) : null;
+          outputArea.value = (firstChoice && firstChoice.message && firstChoice.message.content) || JSON.stringify(data, null, 2);
         }
         activePromptTemplate = '';
         if (outputArea.value.indexOf('<html') !== -1 || outputArea.value.indexOf('```html') !== -1) renderPreview();
@@ -200,6 +201,7 @@
     }
 
     function renderPreview() {
+      speechSynthesis.cancel();
       previewFrame.srcdoc = extractHtml(outputArea.value);
     }
 
@@ -213,7 +215,16 @@
 
     async function record45Seconds() {
       try {
-        const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 60 }, audio: true });
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 60 },
+          audio: true,
+          preferCurrentTab: true
+        });
+        const track = stream.getVideoTracks().at(0);
+        if (window.CropTarget && track && track.cropTo) {
+          const cropTarget = await CropTarget.fromElement(previewFrame);
+          await track.cropTo(cropTarget);
+        }
         const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
         const chunks = new Array();
         recorder.ondataavailable = function(e) { if (e.data.size > 0) chunks.push(e.data); };
@@ -222,10 +233,10 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'ultimate-45s-video.webm';
+          a.download = 'ultimate-all-in-one-45s.webm';
           a.click();
           stream.getTracks().forEach(function(t) { t.stop(); });
-          timerBadge.textContent = 'Saved 45s Clip!';
+          timerBadge.textContent = 'Saved Clean 45s Clip!';
         };
 
         renderPreview();
