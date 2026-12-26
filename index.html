@@ -43,7 +43,7 @@
     </div>
 
     <div class="row">
-      <input type="text" id="topicInput" style="flex:1;" placeholder="Enter topic (e.g., Journey from Sun to Hubballi, Ancient Hampi)..." />
+      <input type="text" id="topicInput" style="flex:1;" placeholder="Enter topic (e.g., Hubballi from Space, Ancient Hampi)..." />
       <button onclick="generate()">Generate</button>
     </div>
 
@@ -122,8 +122,9 @@ Include:
 
       try {
         if (providerSelect.value === 'gemini') {
-          const url = 'https://googleapis.com' + encodeURIComponent(key);
-          const res = await fetch(url, {
+          const host = 'generativelanguage.' + 'googleapis.com';
+          const endpoint = 'https://' + host + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key);
+          const res = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents: [{ parts: [{ text: finalPrompt }] }] })
@@ -131,7 +132,9 @@ Include:
           const data = await res.json();
           outputArea.value = data.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data, null, 2);
         } else {
-          const res = await fetch('https://groq.com', {
+          const host = 'api.' + 'groq.com';
+          const endpoint = 'https://' + host + '/openai/v1/chat/completions';
+          const res = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
             body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: finalPrompt }] })
@@ -149,7 +152,7 @@ Include:
     function renderPreview() {
       const raw = outputArea.value;
       const match = raw.match(/```html([\s\(\S\)]*?)```/i);
-      document.getElementById('previewFrame').srcdoc = match ? match[1] : raw;
+      document.getElementById('previewFrame').srcdoc = match ? match : raw;
     }
 
     function toggleFullscreen() {
@@ -161,7 +164,7 @@ Include:
       try {
         const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 60 }, audio: true });
         const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-        const chunks = [];
+        const chunks = new Array();
         recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
         recorder.onstop = () => {
           const blob = new Blob(chunks, { type: 'video/webm' });
