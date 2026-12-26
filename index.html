@@ -3,35 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>45s Ultimate Kannada AI Video Studio</title>
+  <title>45s Kannada Instagram Reel Studio</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Noto Sans Kannada', system-ui, sans-serif; background: #070b14; color: #f1f5f9; display: flex; height: 100vh; overflow: hidden; }
     .panel { flex: 1; display: flex; flex-direction: column; padding: 14px; border-right: 1px solid #1e293b; min-width: 0; }
-    .panel:last-child { border-right: none; flex: 1.3; }
+    .panel:last-child { border-right: none; flex: 1.25; }
     h2 { margin: 0 0 10px; font-size: 0.98rem; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; }
     .row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
     input, select, textarea, button { background: #111827; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; font-size: 0.84rem; font-family: inherit; }
     button { background: #2563eb; border: none; cursor: pointer; font-weight: 600; transition: 0.15s; }
     button:hover { background: #1d4ed8; }
-    button.master { background: linear-gradient(135deg, #d97706, #ea580c); color: #fff; }
-    button.master:hover { filter: brightness(1.1); }
+    button.reel { background: linear-gradient(135deg, #e11d48, #9333ea, #f59e0b); color: #fff; }
+    button.reel:hover { filter: brightness(1.1); }
     button.preset { background: #0f766e; }
     button.preset:hover { background: #115e59; }
     button.record { background: #dc2626; }
     button.record:hover { background: #b91c1c; }
     button.secondary { background: #334155; }
     textarea { flex: 1; resize: none; font-family: ui-monospace, 'Noto Sans Kannada', monospace; font-size: 0.8rem; line-height: 1.45; }
-    .stage-wrap { flex: 1; display: flex; align-items: center; justify-content: center; background: #020617; border: 1px solid #334155; border-radius: 8px; overflow: hidden; }
-    #previewFrame { width: 100%; height: 100%; border: none; background: #000; transition: all 0.25s; }
-    #previewFrame.vertical { width: 340px; height: 604px; border: 2px solid #38bdf8; border-radius: 12px; }
+    .stage-wrap { flex: 1; display: flex; align-items: center; justify-content: center; background: #020617; border: 1px solid #334155; border-radius: 8px; overflow: hidden; padding: 8px; }
+    #previewFrame { width: 340px; height: 604px; border: 2px solid #e11d48; border-radius: 14px; background: #000; transition: all 0.25s; box-shadow: 0 0 25px rgba(225, 29, 72, 0.25); }
+    #previewFrame.wide { width: 100%; height: 100%; border: none; border-radius: 0; box-shadow: none; }
     #timerBadge { font-size: 0.8rem; background: #1e293b; padding: 3px 8px; border-radius: 4px; color: #fbbf24; }
   </style>
 </head>
 <body>
   <div class="panel">
-    <h2>1. ಕನ್ನಡ AI ವಿಡಿಯೋ ನಿರ್ದೇಶಕ (Kannada Studio)</h2>
+    <h2>1. ಕನ್ನಡ Instagram Reel ನಿರ್ದೇಶಕ</h2>
     <div class="row">
       <select id="provider">
         <option value="gemini">Gemini Auto-Latest (Google AI Studio)</option>
@@ -39,7 +39,7 @@
         <option value="openrouter">Claude-Style Coder: Free Models (OpenRouter)</option>
       </select>
       <select id="langSelect">
-        <option value="kn">ಕನ್ನಡ ಧ್ವನಿ + ಶೀರ್ಷಿಕೆ (Kannada Voice & Captions)</option>
+        <option value="kn">ಕನ್ನಡ ಧ್ವನಿ + ಶೀರ್ಷಿಕೆ (Kannada)</option>
         <option value="en">English Voice & Captions</option>
       </select>
     </div>
@@ -50,35 +50,34 @@
     </div>
 
     <div class="row">
-      <button class="master" onclick="applyPreset('ultimate')">🔥 45s Ultimate All-in-One (ಕನ್ನಡ)</button>
-      <button class="preset" onclick="applyPreset('threejs')">✨ 3D Only</button>
-      <button class="preset" onclick="applyPreset('map')">🌍 Map Zoom</button>
-      <button class="preset" onclick="applyPreset('motion')">🎬 Motion Text</button>
+      <button class="reel" onclick="applyPreset('reel')">📸 45s Realistic Reel (Characters + Voice)</button>
+      <button class="preset" onclick="applyPreset('map')">🌍 Satellite Map Reel</button>
+      <button class="preset" onclick="applyPreset('threejs')">✨ 3D Cinema Reel</button>
     </div>
 
     <div class="row">
-      <input type="text" id="topicInput" style="flex:1;" placeholder="ವಿಷಯ ಬರೆಯಿರಿ (ಉದಾ: ರೋಣ ಕರ್ನಾಟಕ, ಹುಬ್ಬಳ್ಳಿ, ಹಂಪಿ)..." />
-      <button onclick="generate()">Generate</button>
+      <input type="text" id="topicInput" style="flex:1;" placeholder="ವಿಷಯ ಬರೆಯಿರಿ (ಉದಾ: ಹಂಪಿ ಸಾಮ್ರಾಜ್ಯದ ಕಥೆ, ರೈತನ ಜೀವನ, ರೋಣ)..." />
+      <button onclick="generate()">Generate Reel</button>
     </div>
 
     <div class="row">
-      <button class="secondary" onclick="speakKannadaCaptions()">🔊 ಕನ್ನಡ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ (Test Kannada Voice)</button>
+      <button class="secondary" onclick="speakKannadaCaptions()">🔊 ಕನ್ನಡ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ</button>
       <button class="secondary" onclick="stopVoice()">⏹ Stop</button>
-      <button class="secondary" onclick="downloadFile('45s-kannada-scene.html', extractHtml(outputArea.value))">💾 Export HTML</button>
+      <button class="secondary" onclick="downloadFile('45s-kannada-reel.html', extractHtml(outputArea.value))">💾 Export HTML</button>
     </div>
 
-    <textarea id="outputArea" placeholder="1. ವಿಷಯ ಬರೆಯಿರಿ (ಉದಾ: ರೋಣ, ಹುಬ್ಬಳ್ಳಿ, ಹಂಪಿ)&#10;2. '🔥 45s Ultimate All-in-One (ಕನ್ನಡ)' ಒತ್ತಿ&#10;3. Generate ಒತ್ತಿ!"></textarea>
+    <textarea id="outputArea" placeholder="1. ವಿಷಯ ಬರೆಯಿರಿ (ಉದಾ: ಹಂಪಿ ಇತಿಹಾಸ, ಕರ್ನಾಟಕ ರೈತ, ಹುಬ್ಬಳ್ಳಿ)&#10;2. '📸 45s Realistic Reel' ಒತ್ತಿ&#10;3. Generate Reel ಒತ್ತಿ!"></textarea>
   </div>
 
   <div class="panel">
     <h2>
-      <span>2. Live Cinema Stage (ಕನ್ನಡ ಧ್ವನಿ + ಶೀರ್ಷಿಕೆ)</span>
+      <span>2. 9:16 Instagram Reel Stage (ಕನ್ನಡ)</span>
       <span id="timerBadge">Ready: 45.0s</span>
     </h2>
     <div class="row">
-      <button onclick="renderPreview()">▶ Launch</button>
-      <button class="secondary" onclick="toggleAspect()">📱 16:9 / 9:16</button>
-      <button class="record" onclick="record45Seconds()">⏺ Record Clean 45s Video</button>
+      <button onclick="renderPreview()">▶ Launch Reel</button>
+      <button class="secondary" onclick="toggleAspect()">📱 9:16 Reel / 16:9 Wide</button>
+      <button class="record" onclick="record45Seconds()">⏺ Record 45s Reel Video</button>
       <button class="secondary" onclick="toggleFullscreen()">⛶ Fullscreen</button>
     </div>
     <div class="stage-wrap">
@@ -126,35 +125,32 @@
 
     function getLangInstruction() {
       if (langSelect.value === 'kn') {
-        return 'CRITICAL KANNADA RULE:\n' +
-          '1. Every single on-screen title, card, label, and bottom caption MUST be written in natural, accurate Kannada script (ಕನ್ನಡ) using Google Font "Noto Sans Kannada" loaded via CDN. Zero English words on screen.\n' +
-          '2. Whenever each of the 5 acts starts (at 0s, 9s, 18s, 27s, 36s), update the bottom Kannada caption AND trigger voiceover by calling BOTH: window.parent.postMessage({ type: "SPEAK_CAPTION", text: currentKannadaCaption, lang: "kn-IN" }, "*"); AND local window.speechSynthesis.';
+        return 'CRITICAL KANNADA LANGUAGE RULE:\n' +
+          '1. Every single on-screen headline, badge, and bottom caption MUST be written in natural, emotional, punchy Kannada script (ಕನ್ನಡ) using Google Font "Noto Sans Kannada" loaded via CDN. ZERO English words visible on screen.\n' +
+          '2. At the start of each of the 5 acts (0s, 9s, 18s, 27s, 36s), update the Kannada caption AND trigger voiceover by calling: window.parent.postMessage({ type: "SPEAK_CAPTION", text: currentKannadaCaption, lang: "kn-IN" }, "*");';
       }
-      return 'Write all on-screen titles, cards, and bottom captions in crisp English and at each act (0s, 9s, 18s, 27s, 36s) call window.parent.postMessage({ type: "SPEAK_CAPTION", text: currentCaption, lang: "en-IN" }, "*");';
+      return 'Write all on-screen headlines and bottom captions in crisp English and at each act (0s, 9s, 18s, 27s, 36s) call window.parent.postMessage({ type: "SPEAK_CAPTION", text: currentCaption, lang: "en-IN" }, "*");';
     }
 
     function applyPreset(type) {
-      const topic = topicInput.value.trim() || 'ರೋಣ ಕರ್ನಾಟಕ (Ron Karnataka)';
+      const topic = topicInput.value.trim() || 'ಹಂಪಿ ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯದ ವೈಭವ';
       const langRule = getLangInstruction();
-      if (type === 'ultimate') {
-        activePromptTemplate = 'Create a single-file, self-contained HTML5 ultimate 45-second automated cinema video about: "' + topic + '" combining 3D graphics, satellite map zoom, kinetic typography, captions, and synchronized voiceover.\n' +
+      if (type === 'reel') {
+        activePromptTemplate = 'Create a single-file, self-contained HTML5 vertical 9:16 Instagram Reel (45 seconds, 5 acts of 9 seconds each) about: "' + topic + '" featuring PHOTOREALISTIC visuals and realistic human characters.\n' +
           langRule + '\n' +
-          'Strict 45-second 5-act structure (9 seconds per act):\n' +
-          '- Act 1 (0-9s): Fullscreen Three.js (via CDN) glowing 3D cosmic/geometric intro with ACESFilmicToneMapping, particle dust, and bold kinetic title overlay.\n' +
-          '- Act 2 (9-18s): Smooth transition to Leaflet.js (Esri World Imagery satellite tiles via CDN) zooming from space/India down to the exact real-world coordinates of "' + topic + '".\n' +
-          '- Act 3 (18-27s): Animated glassmorphism info cards & glowing map markers highlighting key facts/landmarks of "' + topic + '".\n' +
-          '- Act 4 (27-36s): Sleek 60fps Canvas/CSS motion graphics showcase with dynamic camera zoom and dramatic visual highlights.\n' +
-          '- Act 5 (36-45s): Cinematic 3D & title finale with a clean bottom 45-second progress bar.\n' +
-          '- Captions: Display bold, high-contrast styled caption boxes at the bottom changing every 9 seconds.\n' +
+          'HOW TO GENERATE REALISTIC VISUALS & CHARACTERS:\n' +
+          '- Create 5 distinct scenes (Act 1: 0-9s Hook with expressive realistic main character, Act 2: 9-18s Dramatic environment & action, Act 3: 18-27s Emotional close-up character portrait, Act 4: 27-36s Epic wide cinematic scene, Act 5: 36-45s Inspiring finale).\n' +
+          '- For EACH of the 5 scenes, load a real AI-generated photorealistic vertical image using this exact URL format (replacing spaces with %20 and keeping the English visual description detailed with "photorealistic, 8k, cinematic lighting, realistic human character, shallow depth of field, movie still"):\n' +
+          '  https://pollinations.ai (use unique seeds 101, 102, 103, 104, 105).\n' +
+          '- Preload all 5 images immediately on page load with a sleek dark loading screen for 2 seconds so there are zero blank frames.\n' +
+          '- Animate each scene over 9 seconds using smooth CSS Ken Burns camera zoom/pan (scale 1.0 to 1.15), subtle film grain/vignette overlay, smooth crossfade transitions between acts, a top Instagram-style progress bar, and bold high-contrast Reels captions in the lower third.\n' +
           '- Return ONLY complete valid HTML code inside ```html blocks.';
-      } else if (type === 'threejs') {
-        activePromptTemplate = 'Create a single-file HTML5 + Three.js (via CDN) cinematic 45-second automated 3D animation about: "' + topic + '" with ACESFilmicToneMapping, glowing particles, smooth camera orbit, and styled captions changing every 9 seconds.\n' + langRule + '\nReturn ONLY valid HTML inside ```html blocks.';
       } else if (type === 'map') {
-        activePromptTemplate = 'Create a single-file HTML5 + Leaflet.js (Esri World Imagery satellite tiles via CDN) 45-second automated zoom video about: "' + topic + '" flying through 4 coordinates with glassmorphism cards and styled captions every 9 seconds.\n' + langRule + '\nReturn ONLY valid HTML inside ```html blocks.';
+        activePromptTemplate = 'Create a single-file HTML5 + Leaflet.js (Esri World Imagery satellite tiles via CDN) vertical 9:16 45-second Instagram Reel zooming into: "' + topic + '" across 5 acts (9s each) with glassmorphism cards and bold Reels captions.\n' + langRule + '\nReturn ONLY valid HTML inside ```html blocks.';
       } else {
-        activePromptTemplate = 'Create a single-file HTML5 + Canvas 2D Apple-keynote-style 45-second kinetic typography & motion graphics video about: "' + topic + '" with 5 acts (every 9 seconds).\n' + langRule + '\nReturn ONLY valid HTML inside ```html blocks.';
+        activePromptTemplate = 'Create a single-file HTML5 + Three.js (via CDN) vertical 9:16 45-second Instagram Reel about: "' + topic + '" with ACESFilmicToneMapping, glowing particles, smooth camera dolly, and bold Reels captions changing every 9 seconds.\n' + langRule + '\nReturn ONLY valid HTML inside ```html blocks.';
       }
-      outputArea.value = 'Kannada All-in-One Preset loaded for "' + topic + '". Click Generate to build!';
+      outputArea.value = 'Instagram Reel Preset loaded for "' + topic + '". Click Generate Reel!';
     }
 
     function extractHtml(raw) {
@@ -192,14 +188,14 @@
       if (!key) return alert('Please paste your free API key first.');
       if (!activePromptTemplate && !topic) return alert('Select a preset or type a topic.');
 
-      if (!activePromptTemplate && topic) applyPreset('ultimate');
+      if (!activePromptTemplate && topic) applyPreset('reel');
       const finalPrompt = activePromptTemplate;
-      outputArea.value = 'ಕನ್ನಡ ವಿಡಿಯೋ ಸಿದ್ಧವಾಗುತ್ತಿದೆ... (Building your 45s Kannada video)...';
+      outputArea.value = 'Realistic Visuals + Characters + ಕನ್ನಡ Voice Reel ಸಿದ್ಧವಾಗುತ್ತಿದೆ...';
 
       try {
         if (providerSelect.value === 'gemini') {
           const model = await findBestGeminiModel(key);
-          outputArea.value = 'Using (' + model + ') to build your 45-second Kannada video...';
+          outputArea.value = 'Using (' + model + ') to direct your 45s Realistic Instagram Reel...';
           const endpoint = 'https://' + G_HOST + '/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
           const res = await fetch(endpoint, {
             method: 'POST',
@@ -244,7 +240,7 @@
     }
 
     function toggleAspect() {
-      previewFrame.classList.toggle('vertical');
+      previewFrame.classList.toggle('wide');
     }
 
     function toggleFullscreen() {
@@ -271,19 +267,19 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'ultimate-kannada-45s.webm';
+          a.download = 'kannada-instagram-reel-45s.webm';
           a.click();
           stream.getTracks().forEach(function(t) { t.stop(); });
-          timerBadge.textContent = 'Saved Clean 45s Clip!';
+          timerBadge.textContent = 'Saved 45s Reel!';
         };
 
         renderPreview();
         recorder.start();
         let remaining = 45;
-        timerBadge.textContent = 'Recording: ' + remaining + 's';
+        timerBadge.textContent = 'Recording Reel: ' + remaining + 's';
         const interval = setInterval(function() {
           remaining--;
-          timerBadge.textContent = 'Recording: ' + remaining + 's';
+          timerBadge.textContent = 'Recording Reel: ' + remaining + 's';
           if (remaining <= 0) {
             clearInterval(interval);
             if (recorder.state !== 'inactive') recorder.stop();
@@ -296,7 +292,7 @@
 
     function speakKannadaCaptions() {
       const matches = outputArea.value.match(/[\u0C80-\u0CFF][^"'`<>{}\n]*/g);
-      const text = matches ? matches.join('. ') : 'ಕನ್ನಡ ಶೀರ್ಷಿಕೆಗಳು ಸಿದ್ಧವಾಗಿವೆ.';
+      const text = matches ? matches.join('. ') : 'ಕನ್ನಡ ರೀಲ್ ಸಿದ್ಧವಾಗಿದೆ.';
       speakLine(text.slice(0, 1200), 'kn-IN');
     }
 
