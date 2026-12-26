@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kannada 3D Reel Studio (1080x1920)</title>
+  <title>Karnataka Places 3D Reel Studio</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -19,26 +19,23 @@
     }
     h1 { font-size: 1.2rem; color: #58a6ff; margin-bottom: 10px; }
     label { display: block; font-size: 0.85rem; color: #8b949e; margin: 10px 0 4px; }
-    textarea, input[type="file"], select {
+    textarea, input[type="file"] {
       width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d;
       border-radius: 8px; padding: 8px; font-family: inherit; font-size: 0.9rem;
     }
-    textarea { height: 220px; line-height: 1.45; }
+    textarea { height: 230px; line-height: 1.45; }
     .btn-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
     button {
       flex: 1; padding: 11px; border: none; border-radius: 8px; font-weight: 800;
-      cursor: pointer; font-size: 0.9rem; transition: 0.2s;
+      cursor: pointer; font-size: 0.9rem;
     }
     #playBtn { background: #238636; color: #fff; }
     #recBtn { background: #da3633; color: #fff; }
     #stopBtn { background: #6e7681; color: #fff; display: none; }
-    button:hover { opacity: 0.9; }
     .hint { font-size: 0.78rem; color: #8b949e; margin-top: 8px; line-height: 1.4; }
-    .stage-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-    }
+    .stage-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     canvas {
-      width: 337px; height: 600px; /* Preview scale for 1080x1920 */
+      width: 337px; height: 600px;
       border-radius: 16px; border: 2px solid #30363d; background: #000;
       box-shadow: 0 12px 40px rgba(0,0,0,0.6);
     }
@@ -49,24 +46,23 @@
 <body>
 
   <div class="panel">
-    <h1>🎬 Kannada 3D Reel Studio (9:16)</h1>
-    <p class="hint">Format: <b>Duration(sec) | SceneType | Badge | Main Kannada Caption</b><br>
-    SceneTypes: <code>hook</code>, <code>mix</code>, <code>leaf</code>, <code>warn</code></p>
+    <h1>🗺️ Karnataka 3D Place Reel Studio</h1>
+    <p class="hint">Format: <b>Seconds | 3DScene | Top Badge | Kannada Caption</b><br>
+    3DScenes: <code>map</code>, <code>temple</code>, <code>history</code>, <code>food</code></p>
 
-    <label>1. Reel Script & Scene Timeline (Editable)</label>
-    <textarea id="scriptInput">4 | hook | ❌ ತಪ್ಪು ಮಾಡಬೇಡಿ! | ಗಂಜಲನ ಹಾಗೇ ಬೆಳೆಗೆ ಹೊಡೀತೀರಾ? ಎಳೆ ಎಲೆ ಸುಟ್ಟು ಹೋಗಬಹುದು!
-6 | mix | 🔬 3D ವಿವರಣೆ | ಹಸಿ ಗಂಜಲದಲ್ಲಿ ಅಮೋನಿಯಾ ಮತ್ತು ಉಪ್ಪಿನ ಅಂಶ ಹೆಚ್ಚಾಗಿರುತ್ತದೆ.
-6 | mix | ✅ ಹಂತ 1: 15 ದಿನ | ಪ್ಲಾಸ್ಟಿಕ್ ಡ್ರಮ್‌ನಲ್ಲಿ 15 ದಿನ ನೆರಳಿನಲ್ಲಿ ಕೊಳೆಯಲು ಬಿಡಿ.
-7 | mix | ✅ ಹಂತ 2: 1:9 ಅನುಪಾತ | 1 ಲೀಟರ್ ಹಳೆಯ ಗಂಜಲಕ್ಕೆ 9 ಲೀಟರ್ ನೀರು ಬೆರೆಸಿ.
-7 | leaf | ⚠️ ಎಚ್ಚರಿಕೆ! | ಮಧ್ಯಾಹ್ನದ ಬಿಸಿಲಿನಲ್ಲಿ ಸಿಂಪಡಿಸಬೇಡಿ—ಸಂಜೆ ಮಾತ್ರ ಬಳಸಿ!</textarea>
+    <label>1. Place Script (Change for any Karnataka District)</label>
+    <textarea id="scriptInput">5 | map | 📍 ಹುಬ್ಬಳ್ಳಿ-ಧಾರವಾಡ | ನಮಸ್ಕಾರ! ಇಂದು ನಾವು ಉತ್ತರ ಕರ್ನಾಟಕದ ಹೆಬ್ಬಾಗಿಲು ಹುಬ್ಬಳ್ಳಿ ಬಗ್ಗೆ ತಿಳಿಯೋಣ!
+7 | history | 📜 ಹೆಸರಿನ ಇತಿಹಾಸ | ಹೂವಿನ ಬಳ್ಳಿಗಳು ಹೆಚ್ಚಾಗಿದ್ದ ಕಾರಣ ಇದಕ್ಕೆ 'ಹೂಬಳ್ಳಿ' ಎಂಬ ಹೆಸರು ಬಂತು.
+8 | temple | 🏛️ ಪ್ರಸಿದ್ಧ ಸ್ಥಳಗಳು | ಐತಿಹಾಸಿಕ ಚಂದ್ರಮೌಳೇಶ್ವರ ದೇವಸ್ಥಾನ ಮತ್ತು ಉಣಕಲ್ ಕೆರೆ ಇಲ್ಲಿನ ಪ್ರಮುಖ ಆಕರ್ಷಣೆ.
+7 | food | 🍛 ವಿಶೇಷ ಆಹಾರ | ಬಿಸಿ ಬಿಸಿ ಗಿರ್ಮಿಟ್, ಮೆಣಸಿನಕಾಯಿ ಬಜ್ಜಿ ಮತ್ತು ಧಾರವಾಡ ಪೇಢಾ ಇಲ್ಲಿ ತುಂಬಾ ಫೇಮಸ್!
+5 | map | ⭐ ಮುಂದಿನ ಜಿಲ್ಲೆ ಯಾವುದು? | ನಿಮ್ಮ ಊರಿನ ಹೆಸರನ್ನು ಕಾಮೆಂಟ್ ಮಾಡಿ, ಫಾಲೋ ಮಾಡಲು ಮರೆಯಬೇಡಿ!</textarea>
 
-    <label>2. Optional Kannada Voiceover (.mp3 / .wav)</label>
+    <label>2. Voiceover Audio (.mp3 / .wav)</label>
     <input type="file" id="audioFile" accept="audio/*" />
-    <p class="hint">Tip: Generate free voiceover in Microsoft Edge Read Aloud (<b>kn-IN-GaganNeural</b>) or ElevenLabs and upload here, or run without audio and add voiceover in CapCut.</p>
 
     <div class="btn-row">
       <button id="playBtn">▶ Preview Reel</button>
-      <button id="recBtn">⏺ Record & Download 1080p</button>
+      <button id="recBtn">⏺ Record & Download</button>
       <button id="stopBtn">⏹ Stop & Save</button>
     </div>
     <p id="status" style="margin-top:10px;">Ready (1080 × 1920 HD)</p>
@@ -74,7 +70,7 @@
 
   <div class="stage-wrap">
     <canvas id="outCanvas" width="1080" height="1920"></canvas>
-    <span class="hint">Output resolution: 1080 × 1920 (Full HD Reel)</span>
+    <span class="hint">Full HD Vertical Reel (1080 × 1920)</span>
   </div>
 
   <script>
@@ -82,85 +78,109 @@
     const ctx = outCanvas.getContext('2d');
     const W = 1080, H = 1920;
 
-    // Offscreen Three.js 3D Renderer
     const glCanvas = document.createElement('canvas');
     glCanvas.width = W; glCanvas.height = H;
     const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true });
     renderer.setSize(W, H);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b132b);
-    scene.fog = new THREE.FogExp2(0x0b132b, 0.045);
+    scene.background = new THREE.Color(0x090d16);
+    scene.fog = new THREE.FogExp2(0x090d16, 0.04);
 
     const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 100);
-    camera.position.set(0, 1.4, 6.2);
+    camera.position.set(0, 1.5, 6.4);
 
-    // Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-    const dirLight = new THREE.DirectionalLight(0xfff4d6, 1.3);
-    dirLight.position.set(4, 7, 5);
-    scene.add(dirLight);
-    const rimLight = new THREE.PointLight(0x00f5d4, 1.5, 15);
-    rimLight.position.set(-3, 3, -2);
-    scene.add(rimLight);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const sun = new THREE.DirectionalLight(0xffe066, 1.4);
+    sun.position.set(4, 7, 5);
+    scene.add(sun);
 
-    // Floor Grid
-    const grid = new THREE.GridHelper(16, 16, 0x1c7ed6, 0x182848);
+    const grid = new THREE.GridHelper(18, 18, 0xf59f00, 0x1c2541);
     grid.position.y = -1.5;
     scene.add(grid);
 
-    // === 3D PROPS GROUP (Center Stage) ===
     const propGroup = new THREE.Group();
     scene.add(propGroup);
 
-    // Beaker 1 (Concentrate) & Beaker 2 (Water Mix)
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff, transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.1
-    });
-    const tank1 = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 2.0, 32), glassMat);
-    tank1.position.set(-1.05, 0.1, 0);
-    const liq1 = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.7, 0.7, 0.6, 32),
-      new THREE.MeshStandardMaterial({ color: 0xf59f00, emissive: 0x663c00 })
+    // 1. MAP + LASER PIN SCENE
+    const mapGroup = new THREE.Group();
+    const globe = new THREE.Mesh(
+      new THREE.SphereGeometry(1.15, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0x1c7ed6, wireframe: true })
     );
-    liq1.position.set(-1.05, -0.55, 0);
-
-    const tank2 = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.4, 32), glassMat);
-    tank2.position.set(1.0, 0.3, 0);
-    const liq2 = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.9, 0.9, 1.85, 32),
-      new THREE.MeshStandardMaterial({ color: 0x20c997, emissive: 0x084c38 })
+    const landCore = new THREE.Mesh(
+      new THREE.SphereGeometry(1.08, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0x2b8a3e, roughness: 0.6 })
     );
-    liq2.position.set(1.0, 0.05, 0);
-
-    // 3D Leaf / Crop Model
-    const leafGroup = new THREE.Group();
-    const stem = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.12, 2.4, 16),
-      new THREE.MeshStandardMaterial({ color: 0x2b8a3e })
+    const laserBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.04, 0.04, 2.8, 16),
+      new THREE.MeshBasicMaterial({ color: 0xff3b30 })
     );
-    leafGroup.add(stem);
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x51cf66, roughness: 0.4 });
-    for (let i = 0; i < 4; i++) {
-      const blade = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 16), leafMat);
-      blade.scale.set(1.8, 0.12, 0.55);
-      blade.position.set(i % 2 === 0 ? 0.75 : -0.75, -0.3 + i * 0.45, 0);
-      blade.rotation.z = i % 2 === 0 ? 0.35 : -0.35;
-      leafGroup.add(blade);
-    }
-    leafGroup.position.set(0, 0.3, 0);
-
-    // 3D Warning Octahedron
-    const warnMesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(1.1, 0),
-      new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0x7a0000, wireframe: false })
+    laserBeam.position.set(0, 1.4, 0.6);
+    laserBeam.rotation.x = 0.4;
+    const pinHead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xffd43b })
     );
-    warnMesh.position.set(0, 0.5, 0);
+    pinHead.position.set(0, 0.95, 0.45);
+    mapGroup.add(globe, landCore, laserBeam, pinHead);
+    mapGroup.position.y = 0.3;
 
-    propGroup.add(tank1, liq1, tank2, liq2, leafGroup, warnMesh);
+    // 2. TEMPLE / MONUMENT SCENE
+    const templeGroup = new THREE.Group();
+    const base = new THREE.Mesh(
+      new THREE.BoxGeometry(2.0, 0.4, 2.0),
+      new THREE.MeshStandardMaterial({ color: 0xd97706 })
+    );
+    base.position.y = -0.6;
+    const mid = new THREE.Mesh(
+      new THREE.BoxGeometry(1.4, 0.8, 1.4),
+      new THREE.MeshStandardMaterial({ color: 0xf59f00 })
+    );
+    const tower = new THREE.Mesh(
+      new THREE.ConeGeometry(1.05, 1.4, 4),
+      new THREE.MeshStandardMaterial({ color: 0xffd43b })
+    );
+    tower.position.y = 1.1;
+    tower.rotation.y = Math.PI / 4;
+    templeGroup.add(base, mid, tower);
+    templeGroup.position.y = 0.2;
 
-    // === 3D TALKING PRESENTER AVATAR (Bottom-Right Corner) ===
+    // 3. HISTORY / HERITAGE CROWN SCENE
+    const historyGroup = new THREE.Group();
+    const pillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.45, 0.55, 1.8, 24),
+      new THREE.MeshStandardMaterial({ color: 0xe67700 })
+    );
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.95, 0.12, 16, 40),
+      new THREE.MeshStandardMaterial({ color: 0xffd43b, metalness: 0.6 })
+    );
+    ring.position.y = 0.3;
+    historyGroup.add(pillar, ring);
+    historyGroup.position.y = 0.25;
+
+    // 4. FAMOUS FOOD SCENE
+    const foodGroup = new THREE.Group();
+    const plate = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.3, 0.9, 0.25, 32),
+      new THREE.MeshStandardMaterial({ color: 0x40c057 }) // Banana leaf green
+    );
+    const laddu1 = new THREE.Mesh(
+      new THREE.SphereGeometry(0.35, 20, 20),
+      new THREE.MeshStandardMaterial({ color: 0xf59f00 })
+    );
+    laddu1.position.set(-0.4, 0.3, 0.2);
+    const laddu2 = laddu1.clone();
+    laddu2.position.set(0.4, 0.3, -0.1);
+    const laddu3 = laddu1.clone();
+    laddu3.position.set(0, 0.35, 0.35);
+    foodGroup.add(plate, laddu1, laddu2, laddu3);
+    foodGroup.position.y = 0.2;
+
+    propGroup.add(mapGroup, templeGroup, historyGroup, foodGroup);
+
+    // 3D TALKING PRESENTER AVATAR
     const avatar = new THREE.Group();
     avatar.position.set(1.35, -1.25, 2.2);
     avatar.scale.set(0.75, 0.75, 0.75);
@@ -168,12 +188,11 @@
 
     const head = new THREE.Mesh(
       new THREE.SphereGeometry(0.55, 32, 32),
-      new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.45 })
+      new THREE.MeshStandardMaterial({ color: 0xf1c27d })
     );
     head.position.y = 0.85;
     avatar.add(head);
 
-    // Eyes & Glasses
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
     const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), eyeMat);
     eyeL.position.set(-0.18, 0.92, 0.48);
@@ -181,7 +200,6 @@
     eyeR.position.x = 0.18;
     avatar.add(eyeL, eyeR);
 
-    // Animated Talking Jaw/Mouth
     const mouth = new THREE.Mesh(
       new THREE.BoxGeometry(0.24, 0.08, 0.1),
       new THREE.MeshBasicMaterial({ color: 0x801818 })
@@ -189,15 +207,13 @@
     mouth.position.set(0, 0.66, 0.5);
     avatar.add(mouth);
 
-    // Torso
     const bodyMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(0.45, 0.65, 1.1, 24),
-      new THREE.MeshStandardMaterial({ color: 0x1971c2 })
+      new THREE.MeshStandardMaterial({ color: 0xc92a2a }) // Karnataka red
     );
     bodyMesh.position.y = -0.15;
     avatar.add(bodyMesh);
 
-    // Parse Script Timeline
     function parseScenes() {
       const lines = document.getElementById('scriptInput').value.trim().split('\n');
       let t = 0;
@@ -206,8 +222,8 @@
         const dur = parseFloat(parts[0]) || 5;
         const item = {
           start: t, end: t + dur,
-          type: (parts[1] || 'mix').toLowerCase(),
-          badge: parts[2] || '✅ ಮಾಹಿತಿ',
+          type: (parts[1] || 'map').toLowerCase(),
+          badge: parts[2] || '📍 ಕರ್ನಾಟಕ',
           text: parts[3] || ''
         };
         t += dur;
@@ -215,7 +231,6 @@
       });
     }
 
-    // Wrap Kannada text on 2D Overlay
     function drawWrappedText(text, x, y, maxWidth, lineHeight) {
       const words = text.split(' ');
       let line = '', lines = [];
@@ -232,80 +247,58 @@
       lines.forEach((l, idx) => ctx.fillText(l, x, y + idx * lineHeight));
     }
 
-    let isPlaying = false, startTime = 0, scenes = [], totalDuration = 30;
+    let isPlaying = false, startTime = 0, scenes = [], totalDuration = 32;
     let mediaRecorder = null, chunks = [], audioEl = null;
 
     function renderFrame(now) {
       if (!isPlaying) return;
       const elapsed = (now - startTime) / 1000;
-      if (elapsed >= totalDuration) {
-        stopPlayback();
-        return;
-      }
+      if (elapsed >= totalDuration) { stopPlayback(); return; }
 
       const active = scenes.find(s => elapsed >= s.start && elapsed < s.end) || scenes[scenes.length - 1];
 
-      // Switch 3D Scene Visibility & Colors
-      tank1.visible = tank2.visible = liq1.visible = liq2.visible = (active.type === 'mix' || active.type === 'hook');
-      leafGroup.visible = (active.type === 'leaf' || active.type === 'hook');
-      warnMesh.visible = (active.type === 'warn');
+      mapGroup.visible = (active.type === 'map');
+      templeGroup.visible = (active.type === 'temple');
+      historyGroup.visible = (active.type === 'history');
+      foodGroup.visible = (active.type === 'food');
 
-      if (active.type === 'hook') {
-        leafMat.color.setHex(0xd9480f); // Scorched orange-red leaf
-        leafGroup.position.set(1.1, 0.2, 0);
-        tank1.position.x = -1.1; liq1.position.x = -1.1;
-        tank2.visible = liq2.visible = false;
-      } else if (active.type === 'leaf') {
-        leafMat.color.setHex(0x40c057); // Healthy green leaf
-        leafGroup.position.set(0, 0.3, 0);
-      } else if (active.type === 'mix') {
-        tank1.position.x = -1.05; liq1.position.x = -1.05;
-      }
+      propGroup.rotation.y = elapsed * 0.9;
+      laserBeam.scale.x = laserBeam.scale.z = 0.8 + Math.sin(elapsed * 12) * 0.4;
 
-      // 3D Animations
-      propGroup.rotation.y = Math.sin(elapsed * 1.2) * 0.45;
-      warnMesh.rotation.y = elapsed * 2.5;
-      warnMesh.rotation.x = elapsed * 1.5;
-
-      // Avatar Talking Lip-Sync & Head Nod
       mouth.scale.y = 0.6 + Math.abs(Math.sin(elapsed * 16)) * 2.4;
       head.rotation.y = -0.35 + Math.sin(elapsed * 2.2) * 0.12;
-      head.rotation.x = Math.sin(elapsed * 3.1) * 0.06;
 
       renderer.render(scene, camera);
-
-      // Composite 3D + Viral Kannada Captions onto 1080x1920 Canvas
       ctx.drawImage(glCanvas, 0, 0, W, H);
 
-      // Top Progress Bar
+      // Progress Bar
       ctx.fillStyle = 'rgba(255,255,255,0.2)';
       ctx.fillRect(40, 55, W - 80, 12);
       ctx.fillStyle = '#ffd43b';
       ctx.fillRect(40, 55, (W - 80) * (elapsed / totalDuration), 12);
 
-      // Badge Pill (Top-Center)
-      const isWarn = active.badge.includes('⚠') || active.badge.includes('❌');
-      ctx.fillStyle = isWarn ? '#e03131' : '#2f9e44';
+      // Top Badge (Karnataka Red & Yellow theme)
+      ctx.fillStyle = '#c92a2a';
       ctx.beginPath();
-      ctx.roundRect(140, 150, W - 280, 110, 30);
+      ctx.roundRect(120, 150, W - 240, 110, 30);
       ctx.fill();
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 54px "Noto Sans Kannada", sans-serif';
+      ctx.fillStyle = '#ffd43b';
+      ctx.font = '900 52px "Noto Sans Kannada", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(active.badge, W / 2, 223);
 
-      // Main Kannada Caption Box (Lower-Middle)
-      ctx.fillStyle = 'rgba(10, 15, 28, 0.82)';
+      // Caption Box
+      ctx.fillStyle = 'rgba(10, 15, 28, 0.85)';
       ctx.beginPath();
       ctx.roundRect(65, 1180, W - 130, 360, 32);
       ctx.fill();
-      ctx.strokeStyle = isWarn ? '#ff6b6b' : '#ffd43b';
+      ctx.strokeStyle = '#ffd43b';
       ctx.lineWidth = 6;
       ctx.stroke();
 
-      ctx.fillStyle = '#ffd43b';
-      ctx.font = '800 58px "Noto Sans Kannada", sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 56px "Noto Sans Kannada", sans-serif';
       ctx.textAlign = 'center';
       drawWrappedText(active.text, W / 2, 1275, W - 210, 82);
 
@@ -326,8 +319,7 @@
         audioEl = new Audio(url);
         audioEl.play();
         if (record && audioEl.captureStream) {
-          const audioTracks = audioEl.captureStream().getAudioTracks();
-          audioTracks.forEach(t => stream.addTrack(t));
+          audioEl.captureStream().getAudioTracks().forEach(t => stream.addTrack(t));
         }
       }
 
@@ -339,12 +331,12 @@
           const blob = new Blob(chunks, { type: 'video/webm' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = 'kannada-3d-reel-1080x1920.webm';
+          a.download = 'karnataka-place-reel.webm';
           a.click();
           document.getElementById('status').textContent = '✅ Video downloaded!';
         };
         mediaRecorder.start();
-        document.getElementById('status').textContent = '🔴 Recording 1080×1920 Reel...';
+        document.getElementById('status').textContent = '🔴 Recording Reel...';
         document.getElementById('stopBtn').style.display = 'inline-block';
       } else {
         document.getElementById('status').textContent = '▶ Playing preview...';
@@ -356,9 +348,7 @@
     function stopPlayback() {
       isPlaying = false;
       if (audioEl) { audioEl.pause(); audioEl = null; }
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-        mediaRecorder.stop();
-      }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
       document.getElementById('stopBtn').style.display = 'none';
     }
 
