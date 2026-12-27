@@ -7,12 +7,11 @@
 <style>
   body { margin: 0; overflow: hidden; background: #060b14; font-family: system-ui, sans-serif; color: #fff; }
   #wrap { width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
-  canvas { max-width: 100%; max-height: 100%; aspect-ratio: 9 / 16; box-shadow: 0 0 40px rgba(0,0,0,0.9); }
+  canvas { max-width: 100%; max-height: 100%; aspect-ratio: 9 / 16; box-shadow: 0 0 40px rgba(0,0,0,0.9); background: #0b132b; }
   #bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10; }
   button { background: #ef4444; color: #fff; border: none; padding: 12px 24px; border-radius: 10px; font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 4px 20px rgba(239,68,68,0.5); }
   button:disabled { background: #334155; box-shadow: none; }
 </style>
-<script src="https://cloudflare.com"></script>
 </head>
 <body>
 
@@ -21,87 +20,68 @@
 
 <script>
 const canvas = document.getElementById("c");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-renderer.setSize(720, 1280, false);
+const ctx = canvas.getContext("2d");
+const W = 720, H = 1280;
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b132b);
-scene.fog = new THREE.FogExp2(0x0b132b, 0.011);
-
-const camera = new THREE.PerspectiveCamera(55, 720 / 1280, 0.1, 400);
-
-scene.add(new THREE.HemisphereLight(0xfde68a, 0x1e293b, 1.1));
-const sun = new THREE.DirectionalLight(0xffedd5, 2.0);
-sun.position.set(25, 40, 20);
-scene.add(sun);
-
-// Terrain & Road
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.9 }));
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
-
-const road = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 160), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-road.rotation.x = -Math.PI / 2;
-road.position.y = 0.03;
-scene.add(road);
-
-// Hills
-const hillMat = new THREE.MeshStandardMaterial({ color: 0x064e3b });
-[[-45, -55, 18], [50, -50, 22], [-55, 20, 15], [55, 25, 19]].forEach(([x, z, r]) => {
-  const h = new THREE.Mesh(new THREE.ConeGeometry(r, r * 0.9, 7), hillMat);
-  h.position.set(x, r * 0.4, z);
-  scene.add(h);
-});
-
-// 3D Fort, Temple & White Dome
-const stone = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.65 });
-const white = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
-const gold = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.5, roughness: 0.3 });
-
-const fort = new THREE.Group();
-const wall = new THREE.Mesh(new THREE.BoxGeometry(14, 5, 10), stone);
-wall.position.y = 2.5;
-fort.add(wall);
-[[-7, -5], [7, -5], [-7, 5], [7, 5]].forEach(([bx, bz]) => {
-  const b = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.5, 6.5, 12), stone);
-  b.position.set(bx, 3.25, bz);
-  fort.add(b);
-});
-fort.position.set(-14, 0, -12);
-scene.add(fort);
-
-const temple = new THREE.Group();
-for (let i = 0; i < 5; i++) {
-  const tier = new THREE.Mesh(new THREE.BoxGeometry(8 - i * 1.3, 1.8, 8 - i * 1.3), stone);
-  tier.position.y = 0.9 + i * 1.8;
-  temple.add(tier);
+// Built-in 3D Projection Engine (Zero external libraries)
+function project(x, y, z, cam) {
+  const dx = x - cam.x, dy = y - cam.y, dz = z - cam.z;
+  const cosY = Math.cos(-cam.yaw), sinY = Math.sin(-cam.yaw);
+  const rx = dx * cosY - dz * sinY;
+  const rz = dx * sinY + dz * cosY;
+  const cosP = Math.cos(-cam.pitch), sinP = Math.sin(-cam.pitch);
+  const ry = dy * cosP - rz * sinP;
+  const fz = dy * sinP + rz * cosP;
+  if (fz <= 0.5) return null;
+  const fov = 780;
+  return { x: W / 2 + (rx * fov) / fz, y: H / 2 - (ry * fov) / fz, z: fz };
 }
-const topBall = new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 12), gold);
-topBall.position.y = 9.8;
-temple.add(topBall);
-temple.position.set(14, 0, -28);
-scene.add(temple);
 
-const domeGroup = new THREE.Group();
-const base = new THREE.Mesh(new THREE.BoxGeometry(14, 2.5, 14), white);
-base.position.y = 1.25;
-const dome = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), white);
-dome.position.y = 2.5;
-const spire = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.5, 12), gold);
-spire.position.y = 8.8;
-domeGroup.add(base, dome, spire);
-domeGroup.position.set(0, 0, -46);
-scene.add(domeGroup);
+function drawQuad(pts, color, stroke) {
+  if (pts.some(p => !p)) return;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
 
-// 3D Character
-const player = new THREE.Group();
-const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.4, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
-body.position.y = 1.0;
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 16), gold);
-head.position.y = 2.05;
-player.add(body, head);
-player.position.set(0, 0, 10);
-scene.add(player);
+function drawBox(cx, cy, cz, sx, sy, sz, colors, cam) {
+  const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+  const v = [
+    [-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz],
+    [-hx, -hy,  hz], [hx, -hy,  hz], [hx, hy,  hz], [-hx, hy,  hz]
+  ].map(([x, y, z]) => project(cx + x, cy + y, cz + z, cam));
+  const faces = [
+    { idx: [4, 5, 6, 7], col: colors[0] }, // front
+    { idx: [1, 0, 3, 2], col: colors[0] }, // back
+    { idx: [0, 4, 7, 3], col: colors[1] }, // left
+    { idx: [5, 1, 2, 6], col: colors[1] }, // right
+    { idx: [3, 7, 6, 2], col: colors[2] }  // top
+  ];
+  faces.sort((a, b) => {
+    const za = a.idx.reduce((s, i) => s + (v[i] ? v[i].z : 999), 0);
+    const zb = b.idx.reduce((s, i) => s + (v[i] ? v[i].z : 999), 0);
+    return zb - za;
+  });
+  faces.forEach(f => drawQuad(f.idx.map(i => v[i]), f.col, "rgba(0,0,0,0.25)"));
+}
+
+function drawPyramid(cx, baseY, cz, baseW, h, col1, col2, cam) {
+  const hw = baseW / 2;
+  const p = [
+    project(cx - hw, baseY, cz - hw, cam),
+    project(cx + hw, baseY, cz - hw, cam),
+    project(cx + hw, baseY, cz + hw, cam),
+    project(cx - hw, baseY, cz + hw, cam),
+    project(cx, baseY + h, cz, cam)
+  ];
+  [[0, 1, 4, col1], [1, 2, 4, col2], [2, 3, 4, col1], [3, 0, 4, col2]].forEach(([a, b, c, col]) => {
+    drawQuad([p[a], p[b], p[c]], col, "rgba(0,0,0,0.2)");
+  });
+}
 
 let running = false, startTime = 0;
 const btn = document.getElementById("goBtn");
@@ -110,7 +90,6 @@ btn.onclick = () => {
   if (running) return;
   running = true;
   btn.disabled = true;
-  player.position.set(0, 0, 10);
   startTime = performance.now();
 
   const chunks = [];
@@ -131,44 +110,87 @@ btn.onclick = () => {
     const elapsed = (performance.now() - startTime) / 1000;
     const left = Math.max(0, Math.ceil(45 - elapsed));
     btn.textContent = `● Creating Video... ${left}s`;
-    if (elapsed >= 45) {
-      clearInterval(iv);
-      rec.stop();
-    }
+    if (elapsed >= 45) { clearInterval(iv); rec.stop(); }
   }, 250);
 };
 
-function animate(now) {
-  requestAnimationFrame(animate);
-  const elapsed = running ? (now - startTime) / 1000 : (now / 1000) % 45;
+function render(now) {
+  requestAnimationFrame(render);
+  const t = running ? (now - startTime) / 1000 : ((now / 1000) % 45);
+  const isSunset = t >= 35;
 
-  // Automatic 45-second choreography:
-  // 0-15s: High Drone Flyover | 15-35s: Character Walks Past Monuments | 35-45s: Golden Sunset Finale
-  if (elapsed < 15) {
-    scene.background.setHex(0x0b132b);
-    scene.fog.color.setHex(0x0b132b);
-    sun.color.setHex(0xffedd5);
-    const a = (elapsed / 15) * Math.PI;
-    camera.position.set(Math.sin(a) * 28, 17, -22 + Math.cos(a) * 34);
-    camera.lookAt(0, 3, -26);
-  } else if (elapsed < 35) {
-    const walkProg = (elapsed - 15) / 20;
-    player.position.z = 10 - walkProg * 48;
-    player.position.x = Math.sin(walkProg * Math.PI * 2) * 1.4;
-    camera.position.set(player.position.x * 0.5, 4.2, player.position.z + 9);
-    camera.lookAt(player.position.x, 2.2, player.position.z - 8);
+  // Sky Gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, H * 0.55);
+  if (isSunset) {
+    sky.addColorStop(0, "#3b0764"); sky.addColorStop(0.6, "#c2410c"); sky.addColorStop(1, "#facc15");
   } else {
-    scene.background.setHex(0x451a03);
-    scene.fog.color.setHex(0x451a03);
-    sun.color.setHex(0xfb923c);
-    const fin = (elapsed - 35) / 10;
-    camera.position.set(Math.sin(fin * Math.PI) * 22, 12 + fin * 8, -32 + fin * 18);
-    camera.lookAt(0, 4, -30);
+    sky.addColorStop(0, "#020617"); sky.addColorStop(0.6, "#0f172a"); sky.addColorStop(1, "#1e3a8a");
+  }
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // Camera Choreography (0-15s Drone Flyover | 15-35s Walk Tour | 35-45s Sunset Orbit)
+  let cam = { x: 0, y: 14, z: 24, yaw: 0, pitch: -0.25 };
+  let charZ = 12, charX = 0;
+
+  if (t < 15) {
+    const p = t / 15;
+    cam = { x: Math.sin(p * Math.PI) * 22, y: 20 - p * 6, z: 26 - p * 14, yaw: Math.sin(p * Math.PI) * 0.45, pitch: -0.32 };
+  } else if (t < 35) {
+    const p = (t - 15) / 20;
+    charZ = 12 - p * 54;
+    charX = Math.sin(p * Math.PI * 3) * 1.2;
+    cam = { x: charX * 0.5, y: 5.2, z: charZ + 11, yaw: 0, pitch: -0.14 };
+  } else {
+    const p = (t - 35) / 10;
+    charZ = -42;
+    cam = { x: -16 + p * 32, y: 13 + p * 6, z: -18, yaw: -0.4 + p * 0.8, pitch: -0.25 };
   }
 
-  renderer.render(scene, camera);
+  // 3D Ground & Road
+  drawQuad([
+    project(-140, 0, -140, cam), project(140, 0, -140, cam),
+    project(140, 0, 80, cam), project(-140, 0, 80, cam)
+  ], isSunset ? "#14532d" : "#064e3b");
+
+  drawQuad([
+    project(-3.2, 0.02, -120, cam), project(3.2, 0.02, -120, cam),
+    project(3.2, 0.02, 60, cam), project(-3.2, 0.02, 60, cam)
+  ], "#334155", "#64748b");
+
+  // Distant 3D Hills
+  drawPyramid(-45, 0, -85, 38, 22, "#065f46", "#047857", cam);
+  drawPyramid(48, 0, -80, 42, 26, "#065f46", "#047857", cam);
+  drawPyramid(0, 0, -105, 55, 30, "#047857", "#065f46", cam);
+
+  // Landmark 1: 3D Stone Fort (Left)
+  drawBox(-15, 3, -12, 13, 6, 10, ["#d97706", "#b45309", "#f59e0b"], cam);
+  drawBox(-21, 4, -7, 3.5, 8, 3.5, ["#b45309", "#92400e", "#fbbf24"], cam);
+  drawBox(-9, 4, -7, 3.5, 8, 3.5, ["#b45309", "#92400e", "#fbbf24"], cam);
+
+  // Landmark 2: 3D Temple Gopuram (Right)
+  for (let i = 0; i < 5; i++) {
+    drawBox(15, 1 + i * 2, -28, 9 - i * 1.5, 2, 9 - i * 1.5, ["#ea580c", "#c2410c", "#fb923c"], cam);
+  }
+  drawPyramid(15, 10, -28, 2.4, 3, "#facc15", "#eab308", cam);
+
+  // Landmark 3: 3D White Stupa / Dome (Center)
+  drawBox(0, 1.5, -52, 16, 3, 16, ["#f8fafc", "#cbd5e1", "#ffffff"], cam);
+  drawBox(0, 5, -52, 10, 4, 10, ["#f1f5f9", "#cbd5e1", "#ffffff"], cam);
+  drawPyramid(0, 7, -52, 9, 5.5, "#ffffff", "#e2e8f0", cam);
+  drawPyramid(0, 12.5, -52, 2, 3.5, "#facc15", "#eab308", cam);
+
+  // Movable 3D Explorer Character
+  const bob = (t >= 15 && t < 35) ? Math.abs(Math.sin(t * 10)) * 0.25 : 0;
+  drawBox(charX, 1.1 + bob, charZ, 1.1, 1.6, 0.8, ["#38bdf8", "#0284c7", "#7dd3fc"], cam);
+  drawBox(charX, 2.35 + bob, charZ, 0.85, 0.85, 0.85, ["#fef08a", "#facc15", "#fef9c3"], cam);
+
+  // Progress Bar at Bottom
+  ctx.fillStyle = "#facc15";
+  ctx.fillRect(0, H - 14, W * (t / 45), 14);
 }
-requestAnimationFrame(animate);
+requestAnimationFrame(render);
 </script>
 </body>
 </html>
+
